@@ -6,6 +6,9 @@ sidebar_position: 4
 
 ## 説明
 
+## 参加方法
+`/server Shop`
+
 ![Shop](./img/shop.png)
 
 
@@ -34,3 +37,6 @@ Shop鯖ではプレイヤーShopでアイテムを購入したり運営Shopで�
 と出てブロックが置けるようになれば購入成功です。  
 ![Shop_Player_Buy02](./img/shop_player_buy02.png)  
 などと出ればすでに購入された土地ですのでほかの土地を購入するようにしましょう。
+
+## VipShop
+準備中...

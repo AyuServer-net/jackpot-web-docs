@@ -6,6 +6,9 @@ sidebar_position: 3
 
 ## 説明
 
+## 参加方法
+`/server Reset-Resource`
+
 ![Reset-Resource](./img/reset-resource.png)
 
 :::info

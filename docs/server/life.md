@@ -6,6 +6,9 @@ sidebar_position: 1
 
 ## 説明
 
+## 参加方法
+`/server Life`
+
 ![Life](./img/life.png)
 
 :::danger

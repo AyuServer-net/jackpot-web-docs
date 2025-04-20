@@ -1,9 +1,10 @@
 ---
-sidebar_position: 11
+sidebar_position: 12
 ---
 
 # QuickShopについて
 ## 説明
+QuickShopは、生活鯖に導入されているShopプラグインです。  
 Shop鯖にてShopを作成し自動でアイテムを販売・買取することができます。
 :::danger
 プレイヤーショップで購入した土地でしかShopは作成できません。
@@ -22,7 +23,7 @@ Shop鯖にてShopを作成し自動でアイテムを販売・買取すること
 Shopの樽に向かって`/qs buy`と実行すると買取になります。
 
 ## Shopの価格を変えたい方法
-Shopの樽に向かって`/qs price (金額)`と実行すると買取になります。
+Shopの樽に向かって`/qs price [金額]`と実行すると買取になります。
 :::warning
 Shopの価格を変更するときは手数料として50円が引かれます。
 :::
