@@ -128,7 +128,7 @@ const config = {
             ],
           },
         ],
-        copyright: `Copyright © ${new Date().getFullYear()} AyuServer Built with Docusaurus.`,
+        copyright: `Copyright © 2024-${new Date().getFullYear()} AyuServer`,
       },
       prism: {
         theme: prismThemes.github,

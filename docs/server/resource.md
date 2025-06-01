@@ -9,8 +9,6 @@ sidebar_position: 2
 ## 参加方法
 `/server Resource`
 
-![Resource](./img/resource.png)
-
 :::info
 資源鯖ではトラップタワーの建設が許可されています。
 :::

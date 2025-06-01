@@ -9,8 +9,6 @@ sidebar_position: 3
 ## 参加方法
 `/server Reset-Resource`
 
-![Reset-Resource](./img/reset-resource.png)
-
 :::info
 リセット資源鯖は毎月1日にリセットされます。
 :::
@@ -24,4 +22,4 @@ sidebar_position: 3
 毎月リセットされるので貴重品を残さないようにしましょう。  
 
 ## シード値  
-`-1184161727445281898]`
+`-1184161727445281898`

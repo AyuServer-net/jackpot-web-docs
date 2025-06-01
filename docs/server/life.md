@@ -9,8 +9,6 @@ sidebar_position: 1
 ## 参加方法
 `/server Life`
 
-![Life](./img/life.png)
-
 :::danger
 生活鯖ではトラップタワーの建設が禁じられています。
 :::
