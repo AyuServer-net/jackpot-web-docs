@@ -35,9 +35,7 @@ AyuServerでは皆様からの寄付を募っています。
 
 ### 寄付の方法
 
-1. **Amazonギフト**  
-   URL: https://forms.gle/DgWKgMauMStWz62G6
+1. **Amazonギフト、Paypay、その他**  
+   URL: https://forms.gle/Uo9r2ArbJXgbHf1TA
 2. **Amazon欲しいものリスト**  
    URL: https://www.amazon.jp/hz/wishlist/ls/26D6X703FCI3E?ref_=wl_share
-3. **Fantia**  
-   URL: https://fantia.jp/ayuserver/
