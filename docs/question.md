@@ -165,7 +165,7 @@ AuraSkillsは、Minecraft内での行動によって成長するスキルシス�
 
 詳しくは初心者向けページをご確認ください。
 
-➡️ [初めての方へ](/docs/tutorial/)
+➡️ [初めての方へ](/docs/tutorial)
 
 ---
 
@@ -267,7 +267,7 @@ Discordのサポートへ報告してください。
 
 初心者向けの流れを以下にまとめています。
 
-➡️ [初めての方へ](/docs/tutorial/beginner)
+➡️ [初めての方へ](/docs/tutorial)
 
 ---
 
