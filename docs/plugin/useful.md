@@ -60,7 +60,7 @@ AyuServerでは以下の優先順位でサーバーを構成しています。
 
 詳しくは以下をご確認ください。
 
-[LifeCoreについて](/docs/lifecore)
+[LifeCoreについて](/docs/plugin/lifecore)
 
 ---
 
@@ -80,7 +80,7 @@ AyuServerでは、CoinCoreによる経済システムを導入しています。
 
 詳しい経済システムについては以下をご確認ください。
 
-[CoinCoreについて](/docs/coincore)
+[CoinCoreについて](/docs/plugin/coincore)
 
 ---
 
@@ -102,7 +102,7 @@ SetHomesを利用することで、自分の好きな場所へ簡単に移動で
 
 詳しい仕様については以下をご確認ください。
 
-[SetHomesについて](/docs/sethomes)
+[SetHomesについて](/docs/plugin/sethomes)
 
 ---
 
@@ -122,7 +122,7 @@ SimpleTpaを利用することで、プレイヤー同士で簡単にテレポ�
 
 詳しくは以下をご確認ください。
 
-[SimpleTpaについて](/docs/simpletpa)
+[SimpleTpaについて](/docs/plugin/simpletpa)
 
 ---
 
@@ -139,7 +139,7 @@ GSitによって、座る・寝るなどのエモート機能を利用できま�
 
 詳しくは以下をご確認ください。
 
-[GSitについて](/docs/gsit)
+[GSitについて](/docs/plugin/gsit)
 
 ---
 
@@ -157,7 +157,7 @@ RegionGuardを利用することで、自分の土地を保護し、荒らしな
 
 詳しくは以下をご確認ください。
 
-[RegionGuardについて](/docs/regionguard)
+[RegionGuardについて](/docs/plugin/regionguard)
 
 ---
 
@@ -192,4 +192,4 @@ VIP機能は今後も追加予定です。
 
 初心者向けの詳しい流れについては以下をご確認ください。
 
-[初めての方へ](/docs/tutorial)
+[初めての方へ](/docs/plugin/tutorial)
