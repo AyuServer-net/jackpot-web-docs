@@ -1,42 +1,41 @@
-# Website
+# AyuServer Docs
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
+AyuServer の公式ドキュメントサイトです。[Docusaurus](https://docusaurus.io/) を使用して構築されています。
 
-### Installation
+### インストール
 
 ```
 $ yarn
 ```
 
-### Local Development
+### ローカル開発
 
 ```
 $ yarn start
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+ローカル開発サーバーを起動し、ブラウザでプレビューできます。ほとんどの変更はサーバーを再起動せずにリアルタイムで反映されます。
 
-### Build
+### ビルド
 
 ```
 $ yarn build
 ```
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+`build` ディレクトリに静的ファイルを生成します。生成されたファイルは任意の静的ホスティングサービスで配信できます。
 
-### Deployment
+### デプロイ
 
-Using SSH:
+SSH を使用する場合:
 
 ```
 $ USE_SSH=true yarn deploy
 ```
 
-Not using SSH:
+SSH を使用しない場合:
 
 ```
-$ GIT_USER=<Your GitHub username> yarn deploy
+$ GIT_USER=<GitHubユーザー名> yarn deploy
 ```
 
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
-"# document" 
+GitHub Pages を使用している場合、このコマンドでビルドと `gh-pages` ブランチへのプッシュを一括で行えます。

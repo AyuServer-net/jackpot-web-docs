@@ -24,7 +24,11 @@ const config = {
   projectName: 'document', // Usually your repo name.
 
   onBrokenLinks: 'throw',
-  onBrokenMarkdownLinks: 'warn',
+  markdown: {
+  hooks: {
+    onBrokenMarkdownLinks: 'warn',
+  },
+  },
 
   // Even if you don't use internationalization, you can use this field to set
   // useful metadata like html lang. For example, if your site is Chinese, you
@@ -77,7 +81,7 @@ const config = {
             position: 'left',
             label: 'ドキュメント',
           },
-          {to: '/blog', label: 'アップデート', position: 'left'},
+          {to: '/blog', label: 'パッチノート', position: 'left'},
           {
             href: 'https://github.com/AyuServer-net/',
             label: 'GitHub',
@@ -96,7 +100,7 @@ const config = {
                 to: '/docs/intro',
               },
               {
-                label: 'アップデート',
+                label: 'パッチノート',
                 to: '/blog',
               }
             ],
@@ -109,8 +113,8 @@ const config = {
                 href: 'https://dc.ayuserver.net/',
               },
               {
-                label: 'Twitter',
-                href: 'https://twitter.com/AyuMCServer/',
+                label: 'X（旧Twitter）',
+                href: 'https://x.com/AyuMCServer/',
               },
             ],
           },
@@ -118,7 +122,7 @@ const config = {
             title: 'More',
             items: [
               {
-                label: 'HomePage',
+                label: 'Official Site',
                 href: 'https://ayuserver.net/',
               },
               {
