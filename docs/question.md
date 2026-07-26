@@ -73,7 +73,7 @@ Java版はMinecraft 1.21.4以降を推奨しています。
 
 初心者向けの詳しい流れは以下をご確認ください。
 
-➡️ [初めての方へ](/docs/tutorial/beginner)
+➡️ [初めての方へ](/docs/tutorial)
 
 ---
 

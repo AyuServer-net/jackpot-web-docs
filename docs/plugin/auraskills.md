@@ -131,7 +131,7 @@ AyuServerでは経済システムも導入されているため、資源収集�
 
 詳しい経済システムについては以下をご確認ください。
 
-[CoinCoreについて](/docs/coincore)
+[CoinCoreについて](/docs/plugin/coincore)
 
 ---
 
