@@ -1,30 +1,43 @@
-/**
- * Any CSS included here will be global. The classic template
- * bundles Infima by default. Infima is a CSS framework designed to
- * work well for content-centric websites.
- */
-
-/* You can override the default Infima variables here. */
 :root {
-  --ifm-color-primary: #0086CC;
-  --ifm-color-primary-dark: #0086CC;
-  --ifm-color-primary-darker: #0086CC;
-  --ifm-color-primary-darkest: #0086CC;
-  --ifm-color-primary-light: #0086CC;
-  --ifm-color-primary-lighter: #0086CC;
-  --ifm-color-primary-lightest: #0086CC;
-  --ifm-code-font-size: 95%;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.1);
+  --ifm-font-family-base: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+  --ifm-color-primary: #18578f;
+  --ifm-color-primary-dark: #164e81;
+  --ifm-color-primary-darker: #144a7a;
+  --ifm-color-primary-darkest: #113d64;
+  --ifm-color-primary-light: #1a609d;
+  --ifm-color-primary-lighter: #1c64a4;
+  --ifm-color-primary-lightest: #1f71ba;
+  --ifm-navbar-height: 3.75rem;
 }
 
-/* For readability concerns, you should choose a lighter palette in dark mode. */
 [data-theme='dark'] {
-  --ifm-color-primary: #0086CC;
-  --ifm-color-primary-dark: #0086CC;
-  --ifm-color-primary-darker: #0086CC;
-  --ifm-color-primary-darkest: #0086CC;
-  --ifm-color-primary-light: #0086CC;
-  --ifm-color-primary-lighter: #0086CC;
-  --ifm-color-primary-lightest: #0086CC;
-  --docusaurus-highlighted-code-line-bg: rgba(0, 0, 0, 0.3);
+  --ifm-color-primary: #9ccaff;
+  --ifm-color-primary-dark: #75b5ff;
+  --ifm-color-primary-darker: #62aaff;
+  --ifm-color-primary-darkest: #298bff;
+  --ifm-color-primary-light: #c3dfff;
+  --ifm-color-primary-lighter: #d6eaff;
+  --ifm-color-primary-lightest: #f3f8ff;
+  --ifm-background-color: #121d2b;
+  --ifm-background-surface-color: #182638;
+  --ifm-button-color: #fff;
+}
+
+[data-theme='dark'] .button--primary {
+  color: #102137;
+}
+
+[data-theme='dark'] .button--outline.button--secondary {
+  color: var(--ifm-font-color-base);
+}
+
+.navbar [aria-current='page'],
+.navbar .navbar__link--active {
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+
+:where(main, .navbar__items) a:focus-visible {
+  outline: 2px solid var(--ifm-color-primary);
+  outline-offset: 3px;
 }

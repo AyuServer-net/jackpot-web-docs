@@ -1,107 +1,29 @@
 ---
-sidebar_label: 'AyuServerへようこそ！'
+title: AyuServer 公式ドキュメント
+description: AyuServer全体概要、AyuServer IDの新規登録・連携手順、JackPot生活鯖プレイガイドの総合案内。
+sidebar_label: ドキュメントトップ
 sidebar_position: 1
 ---
 
-# AyuServer Document
+# AyuServer 公式ドキュメント
 
-このドキュメントでは **AyuServer** に関する情報や、サーバーの仕様・ルール・各種機能について詳しく解説しています。
+**AyuServer** へようこそ。このサイトは、AyuServer 全体の仕組み・アカウント基盤 **AyuServer ID（ASID）**・**JackPot 生活鯖**・各種 Web サービスの公式ガイドです。
 
-Minecraftをより長く、より自由に楽しめる環境を目指して開発されているサーバーです。
+## 初めて参加する方の 3 ステップ
 
----
+| ステップ | やること | 開くガイド |
+| --- | --- | --- |
+| **1. サーバーへ参加** | Minecraft Java Edition でロビーへ接続する | [Minecraft から参加する](./jackpot/start/join.md) |
+| **2. AyuServer ID 作成・連携** | まだアカウントがない方もここから登録と MC / Discord 連携を行う | [AyuServer ID 新規登録・連携ガイド](./account/register-asid.md) |
+| **3. JackPot を遊ぶ** | Lobby で練習し、Life に拠点を作る | [JackPot ガイド概要](./jackpot/overview.md) |
 
-## AyuServerってなぁに？
+## カテゴリから探す
 
-AyuServerとは、Minecraft Java版・Bedrock版の両方から参加できる **経済サバイバルサーバー** です。
+| カテゴリ | 内容 | 入口 |
+| --- | --- | --- |
+| **AyuServer 概要** | ネットワーク構成（Proxy / Lobby / Life / Resource / Public）、Web サービス一覧、ルール | [ネットワーク概要](./ayuserver/overview.md) ・ [Web サービス一覧](./ayuserver/services.md) |
+| **AyuServer ID（ASID）** | 新規アカウント作成から MC・Discord 連携、メール不要の通知・パスワード復旧 | [新規登録・連携ガイド](./account/register-asid.md) ・ [既存連携](./account/link-asid.md) |
+| **JackPot ガイド** | 最初のプレイ、サーバー案内、財布・送金・ATM、Market、PlayerPortal | [JackPot ガイド概要](./jackpot/overview.md) |
+| **困ったとき** | 接続トラブル、ASID 登録・連携エラー、運営への相談窓口 | [困ったとき](./help/troubleshooting.md) |
 
-プレイヤー同士の交流、建築、冒険、アイテム取引など、Minecraft本来の楽しさを大切にしながら、独自のシステムや便利機能を追加したサーバーになっています。
-
-「ただ遊ぶだけ」ではなく、プレイヤー自身が生活を作り、街を発展させ、経済を動かしていくことを目的としています。
-
----
-
-## サーバーの特徴
-
-### 🏠 自由な生活
-
-AyuServerでは、決められた遊び方はありません。
-
-家を建てる、農場を作る、仲間と街を作る、冒険へ出るなど、自分だけのMinecraft生活を楽しむことができます。
-
----
-
-### 💰 経済システム
-
-サーバー内には独自の経済システムがあります。
-
-プレイヤー間でのアイテム売買やショップ運営など、Minecraftの世界に「経済」という要素を追加しています。
-
-自分で商品を集めて販売したり、必要なものを他のプレイヤーから購入したり、自由な取引を楽しめます。
-
----
-
-### 🌎 複数サーバー構成
-
-AyuServerでは、用途ごとにサーバーを分けることで、快適な環境を提供しています。
-
-現在予定されている主なサーバー:
-
-| サーバー | 内容 |
-| --- | --- |
-| Life Server | メインとなる生活サーバー |
-| Resource Server | 資源収集を目的としたサーバー |
-| Public Server | 公共施設や便利設備を提供するサーバー |
-
----
-
-## 独自開発システム
-
-AyuServerでは、既存プラグインだけではなく、サーバー専用のオリジナルプラグインも開発しています。
-
-これにより、AyuServer独自の機能や快適なプレイ環境を実現しています。
-
-主なシステム:
-
-- 初参加プレイヤー向けチュートリアル
-- サーバー間連携システム
-- ランキングシステム
-- 各種便利機能
-- サーバー管理システム
-
----
-
-## 対応環境
-
-| 項目 | 内容 |
-| --- | --- |
-| Minecraft Java版 | 対応 |
-| Minecraft Bedrock版 | 対応 |
-| 対応バージョン | 1.21.x |
-| ジャンル | 経済サバイバル |
-| クロスプレイ | Java / Bedrock対応 |
-
----
-
-## このドキュメントについて
-
-このドキュメントでは、AyuServerを楽しむために必要な情報をまとめています。
-
-主な内容:
-
-- サーバーへの参加方法
-- サーバールール
-- 各サーバーの説明
-- 独自システムの解説
-- よくある質問
-- 運営からのお知らせ
-
-初めて参加する方から、AyuServerをより深く知りたい方まで、このドキュメントを活用してください。
-
----
-
-# AyuServerへようこそ！
-
-あなた自身の生活、建築、冒険を作り上げるMinecraftサーバー。
-
-AyuServerで新しいMinecraftの楽しみ方を見つけてみませんか？
+運営からの最新告知は [更新情報](/blog) および [AyuServer Hub](https://hub.ayuserver.net/)・[Discord](https://dc.ayuserver.net/) で確認できます。

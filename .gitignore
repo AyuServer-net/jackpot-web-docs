@@ -18,3 +18,8 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Local drafts stay outside the public repository.
+/docs/jackpot/play/jobs.md
+/docs/jackpot/play/vehicles-housing.md
+/docs/jackpot/play/phone-mail.md

@@ -1,0 +1,121 @@
+.companion {
+  margin-block: 1.25rem 1.75rem;
+  padding: 1.25rem;
+  border: 1px solid var(--ifm-toc-border-color);
+  border-inline-start: 4px solid var(--ifm-color-primary);
+  border-radius: 6px;
+  background: var(--ifm-background-surface-color);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.sub {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.progressBadge {
+  flex: none;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--ifm-color-primary);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block: 1rem;
+}
+
+.commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-end: 1rem;
+}
+
+.cmdButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: 5px;
+  background: var(--ifm-background-color);
+  color: var(--ifm-font-color-base);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.cmdButton:hover {
+  border-color: var(--ifm-color-primary);
+}
+
+.cmdButton code {
+  user-select: all;
+}
+
+.cmdBadge {
+  font-size: 0.78rem;
+  color: var(--ifm-color-primary);
+  font-weight: 700;
+}
+
+.checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.checklist li {
+  border: 1px solid var(--ifm-toc-border-color);
+  border-radius: 5px;
+  background: var(--ifm-background-color);
+}
+
+.stepDone {
+  opacity: 0.78;
+  border-color: var(--ifm-color-primary);
+}
+
+.stepLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  cursor: pointer;
+}
+
+.stepLabel input {
+  margin-top: 0.25rem;
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  flex: none;
+  accent-color: var(--ifm-color-primary);
+}
+
+.stepTitle {
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.stepDetail {
+  margin-top: 0.2rem;
+  font-size: 0.88rem;
+  color: var(--ifm-color-emphasis-700);
+  line-height: 1.5;
+}

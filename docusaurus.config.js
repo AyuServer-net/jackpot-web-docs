@@ -1,143 +1,79 @@
 // @ts-check
-// `@type` JSDoc annotations allow editor autocompletion and type checking
-// (when paired with `@ts-check`).
-// There are various equivalent ways to declare your Docusaurus config.
-// See: https://docusaurus.io/docs/api/docusaurus-config
 
 import {themes as prismThemes} from 'prism-react-renderer';
+import {GlobExcludeDefault} from '@docusaurus/utils';
+import {legacyRedirects} from './legacy-redirects.js';
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'AyuServer',
-  tagline: 'AyuServer Official Document',
+  title: 'AyuServer ドキュメント',
+  tagline: 'AyuServer 全体概要・AyuServer ID 新規登録・JackPot プレイガイド',
   favicon: 'img/logo.svg',
-
-  // Set the production url of your site here
   url: 'https://docs.ayuserver.net',
-  // Set the /<baseUrl>/ pathname under which your site is served
-  // For GitHub pages deployment, it is often '/<projectName>/'
   baseUrl: '/',
-
-  // GitHub pages deployment config.
-  // If you aren't using GitHub pages, you don't need these.
-  organizationName: 'AyuServer-net', // Usually your GitHub org/user name.
-  projectName: 'document', // Usually your repo name.
-
+  organizationName: 'AyuServer-net',
+  projectName: 'jackpot-web-docs',
   onBrokenLinks: 'throw',
-  markdown: {
-  hooks: {
-    onBrokenMarkdownLinks: 'warn',
-  },
-  },
-
-  // Even if you don't use internationalization, you can use this field to set
-  // useful metadata like html lang. For example, if your site is Chinese, you
-  // may want to replace "en" with "zh-Hans".
-  i18n: {
-    defaultLocale: 'ja',
-    locales: ['ja'],
-  },
-
+  onBrokenAnchors: 'throw',
+  onDuplicateRoutes: 'throw',
+  markdown: {hooks: {onBrokenMarkdownLinks: 'throw'}},
+  i18n: {defaultLocale: 'ja', locales: ['ja']},
+  plugins: [
+    ['@docusaurus/plugin-client-redirects', {redirects: legacyRedirects}],
+  ],
   presets: [
     [
       'classic',
       /** @type {import('@docusaurus/preset-classic').Options} */
       ({
         docs: {
+          exclude: [...GlobExcludeDefault, 'jackpot/play/{jobs,phone-mail,vehicles-housing}.md'],
           sidebarPath: './sidebars.js',
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl:
-            'https://github.com/ayuserver-net/document/tree/main/',
+          editUrl: 'https://github.com/AyuServer-net/jackpot-web-docs/edit/main/',
         },
-        blog: {
-          showReadingTime: true,
-          // Please change this to your repo.
-          // Remove this to remove the "edit this page" links.
-          editUrl:
-          'https://github.com/ayuserver-net/document/tree/main/',
-        },
-        theme: {
-          customCss: './src/css/custom.css',
-        },
+        blog: false,
+        theme: {customCss: './src/css/custom.css'},
       }),
     ],
   ],
-
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
-      // Replace with your project's social card
+      colorMode: {respectPrefersColorScheme: true},
       navbar: {
         title: 'AyuServer Docs',
-        logo: {
-          alt: 'Server Logo',
-          src: 'img/logo.svg',
-        },
+        logo: {alt: 'AyuServer', src: 'img/logo.svg'},
         items: [
-          {
-            type: 'docSidebar',
-            sidebarId: 'tutorialSidebar',
-            position: 'left',
-            label: 'ドキュメント',
-          },
-          {to: '/blog', label: 'パッチノート', position: 'left'},
-          {
-            href: 'https://github.com/AyuServer-net/',
-            label: 'GitHub',
-            position: 'right',
-          },
+          {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'ドキュメント'},
+          {to: '/docs/ayuserver/overview', label: 'AyuServer 概要', position: 'left'},
+          {to: '/docs/register-asid', label: 'ASID 新規登録', position: 'left'},
+          {to: '/docs/jackpot/overview', label: 'JackPot ガイド', position: 'left'},
+          {to: '/blog', label: '更新情報', position: 'left'},
+          {href: 'https://id.ayuserver.net/register', label: 'ASID 登録ページ', position: 'right'},
+          {href: 'https://portal.ayuserver.net/', label: 'PlayerPortal', position: 'right'},
+          {href: 'https://hub.ayuserver.net/', label: 'Hub', position: 'right'},
         ],
       },
       footer: {
         style: 'dark',
         links: [
-          {
-            title: 'Pages',
-            items: [
-              {
-                label: 'ドキュメント',
-                to: '/docs/intro',
-              },
-              {
-                label: 'パッチノート',
-                to: '/blog',
-              }
-            ],
-          },
-          {
-            title: 'Community',
-            items: [
-              {
-                label: 'Discord',
-                href: 'https://dc.ayuserver.net/',
-              },
-              {
-                label: 'X（旧Twitter）',
-                href: 'https://x.com/AyuMCServer/',
-              },
-            ],
-          },
-          {
-            title: 'More',
-            items: [
-              {
-                label: 'Official Site',
-                href: 'https://ayuserver.net/',
-              },
-              {
-                label: 'GitHub',
-                href: 'https://github.com/ayuserver-net',
-              },
-            ],
-          },
+          {title: 'ドキュメント', items: [
+            {label: 'AyuServer 全体概要', to: '/docs/ayuserver/overview'},
+            {label: 'ASID 新規登録・連携', to: '/docs/register-asid'},
+            {label: 'Minecraft 参加方法', to: '/docs/join'},
+            {label: '困ったとき', to: '/docs/question'},
+          ]},
+          {title: 'AyuServer', items: [
+            {label: '公式サイト', href: 'https://ayuserver.net/'},
+            {label: 'AyuServer ID', href: 'https://id.ayuserver.net/'},
+            {label: 'PlayerPortal', href: 'https://portal.ayuserver.net/'},
+            {label: 'AyuServer Hub', href: 'https://hub.ayuserver.net/'},
+            {label: 'Discord', href: 'https://dc.ayuserver.net/'},
+          ]},
         ],
-        copyright: `Copyright © 2024-${new Date().getFullYear()} AyuServer`,
+        copyright: 'AyuServer',
       },
-      prism: {
-        theme: prismThemes.github,
-        darkTheme: prismThemes.dracula,
-      },
+      prism: {theme: prismThemes.github, darkTheme: prismThemes.dracula},
     }),
 };
 

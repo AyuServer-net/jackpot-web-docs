@@ -1,23 +1,116 @@
-/**
- * CSS files with the .module.css suffix will be treated as CSS modules
- * and scoped locally.
- */
-
-.heroBanner {
-  padding: 4rem 0;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
+.home {
+  inline-size: min(calc(100% - 2rem), 68rem);
+  margin-inline: auto;
+  padding-block: clamp(1.75rem, 5vw, 3.5rem);
 }
 
-@media screen and (max-width: 996px) {
-  .heroBanner {
-    padding: 2rem;
-  }
+.hero {
+  padding: clamp(1.25rem, 4.5vw, 2.75rem);
+  border: 1px solid var(--ifm-toc-border-color);
+  border-inline-start: 0.3rem solid var(--ifm-color-primary);
+  background: var(--ifm-background-surface-color);
 }
 
-.buttons {
+.eyebrow {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--ifm-color-primary);
+}
+
+.hero h1 {
+  font-size: clamp(1.85rem, 5vw, 3.25rem);
+  line-height: 1.15;
+  margin-block: 0 0.75rem;
+}
+
+.hero p:not(.eyebrow) {
+  font-size: clamp(0.98rem, 2vw, 1.1rem);
+  margin-block-end: 1.35rem;
+  max-inline-size: 56ch;
+}
+
+.actions {
   display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+
+.asidBanner {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block: 1.5rem;
+  padding: 1.15rem 1.35rem;
+  border: 1px solid var(--ifm-color-primary);
+  border-radius: 6px;
+  background: var(--ifm-background-surface-color);
+}
+
+.asidBannerBody {
+  flex: 1 1 24rem;
+}
+
+.asidBannerBody strong {
+  display: block;
+  font-size: 1.02rem;
+  margin-block-end: 0.25rem;
+}
+
+.asidBannerBody p {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ifm-color-emphasis-800);
+}
+
+.asidBannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.section {
+  margin-block-start: 2rem;
+}
+
+.sectionTitle {
+  font-size: 1.25rem;
+  margin-block: 0 0.85rem;
+}
+
+.guides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15.5rem, 100%), 1fr));
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.guide {
+  display: grid;
+  gap: 0.3rem;
+  block-size: 100%;
+  padding: 1rem;
+  border: 1px solid var(--ifm-toc-border-color);
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+}
+
+.guide span {
+  font-size: 0.88rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.guide:is(:hover, :focus-visible) {
+  border-color: var(--ifm-color-primary);
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+}
+
+.guide:is(:hover, :focus-visible) strong {
+  text-decoration: underline;
 }
