@@ -18,4 +18,4 @@ VeloCITY は準備中です。
 
 Labyrinth の参加方法は、運営からの案内をお待ちください。
 
-[最初のプレイ](../start/first-session.md)でチュートリアルの流れを、[ウェブマップ](https://ayuserver.net/map/)で位置を確認できます。
+[最初のプレイ](../start/first-session.md)でチュートリアルの流れを、[ウェブマップ](https://map-dev.ayuserver.net/)で位置を確認できます。

@@ -64,7 +64,7 @@ const config = {
             {label: '困ったとき', to: '/docs/question'},
           ]},
           {title: 'AyuServer', items: [
-            {label: '公式サイト', href: 'https://ayuserver.net/'},
+            {label: '公式サイト', href: 'https://web-dev.ayuserver.net/'},
             {label: 'AyuServer ID', href: 'https://id.ayuserver.net/'},
             {label: 'PlayerPortal', href: 'https://portal.ayuserver.net/'},
             {label: 'AyuServer Hub', href: 'https://hub.ayuserver.net/'},

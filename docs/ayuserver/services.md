@@ -10,12 +10,12 @@ AyuServer では、アカウント管理からゲーム内のデータ確認、�
 
 | サービス名 | URL | 主な用途 | ログイン |
 | --- | --- | --- | --- |
-| **AyuServer 公式サイト** | [ayuserver.net](https://ayuserver.net/) | サーバー案内、参加ガイド、お知らせ・コミュニティ入口 | 不要 |
+| **AyuServer 公式サイト** | [web-dev.ayuserver.net](https://web-dev.ayuserver.net/) | サーバー案内、参加ガイド、お知らせ・コミュニティ入口 | 不要 |
 | **AyuServer ID（ASID）** | [id.ayuserver.net](https://id.ayuserver.net/) | 共通アカウント登録・ログイン・Minecraft / Discord 連携・セキュリティ設定 | 一部不要 / 管理には必要 |
 | **PlayerPortal** | [portal.ayuserver.net](https://portal.ayuserver.net/) | 基本案内、お知らせ・イベント、稼働状況、プロフィール、Market、申請・報告、設定 | 稼働状況は不要 / 本人情報は ASID |
 | **AyuServer Hub** | [hub.ayuserver.net](https://hub.ayuserver.net/) | お知らせ・イベント記事、任意のイベント参加予定記録 | 閲覧は不要 / 予定記録は ASID |
-| **Event Portal** | [event.ayuserver.net](https://event.ayuserver.net/) | 開催中・予定イベントの閲覧とカレンダー確認 | 不要 |
-| **ウェブマップ** | [ayuserver.net/map/](https://ayuserver.net/map/) | ワールド地図・地形・拠点位置の確認 | 不要 |
+| **Event Portal** | [event-portal.ayuserver.net](https://event-portal.ayuserver.net/) | 開催中・予定イベントの閲覧とカレンダー確認 | 不要 |
+| **ウェブマップ** | [map-dev.ayuserver.net/](https://map-dev.ayuserver.net/) | ワールド地図・地形・拠点位置の確認 | 不要 |
 | **AyuServer Docs（本サイト）** | [docs.ayuserver.net](https://docs.ayuserver.net/) | AyuServer 全体の解説、ASID 新規登録ガイド、JackPot プレイガイド | 不要 |
 | **AyuServer CDN** | [cdn.ayuserver.net](https://cdn.ayuserver.net/) | 配布ファイル・画像・ドキュメント資材の一覧・API 配信 | 公開領域は不要（非公開は管理者のみ） |
 | **Discord サーバー** | [dc.ayuserver.net](https://dc.ayuserver.net/) | コミュニティ交流、告知確認、メンバー認証、ASID 登録サポート | Discord アカウント |
