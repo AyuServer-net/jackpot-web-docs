@@ -17,7 +17,7 @@ AyuServer では、アカウント管理からゲーム内のデータ確認、�
 | **Event Portal** | [event-portal.ayuserver.net](https://event-portal.ayuserver.net/) | 開催中・予定イベントの閲覧とカレンダー確認 | 不要 |
 | **ウェブマップ** | [map-dev.ayuserver.net/](https://map-dev.ayuserver.net/) | ワールド地図・地形・拠点位置の確認 | 不要 |
 | **AyuServer Docs（本サイト）** | [docs.ayuserver.net](https://docs.ayuserver.net/) | AyuServer 全体の解説、ASID 新規登録ガイド、JackPot プレイガイド | 不要 |
-| **AyuServer CDN** | [cdn.ayuserver.net](https://cdn.ayuserver.net/) | 配布ファイル・画像・ドキュメント資材の一覧・API 配信 | 公開領域は不要（非公開は管理者のみ） |
+| **AyuServer Cloud** | [cloud.ayuserver.net](https://cloud.ayuserver.net/) | 公開ファイルの閲覧・ダウンロード、期限付きリンクによる共有 | 公開領域は不要（管理と非公開領域の閲覧は全体管理者のみ） |
 | **Discord サーバー** | [dc.ayuserver.net](https://dc.ayuserver.net/) | コミュニティ交流、告知確認、メンバー認証、ASID 登録サポート | Discord アカウント |
 
 ## どれを開けばいいか迷ったら

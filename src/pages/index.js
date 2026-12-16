@@ -4,7 +4,7 @@ import styles from './index.module.css';
 
 const ayuserverGuides = [
   {to: '/docs/ayuserver/overview', title: 'ネットワーク概要', description: 'Proxy と Lobby から各サーバーへの移動'},
-  {to: '/docs/ayuserver/services', title: 'Web サービス一覧', description: '公式サイト・ASID・PlayerPortal・Hub・CDN の使い分け'},
+  {to: '/docs/ayuserver/services', title: 'Web サービス一覧', description: '公式サイト・ASID・PlayerPortal・Hub・Cloud の使い分け'},
   {to: '/docs/register-asid', title: 'ASID 新規登録から連携まで', description: 'まだアカウントがない方向けのステップ解説'},
   {to: '/docs/login', title: '既存 ASID の連携手順', description: '作成済みアカウントへの Minecraft / Discord 紐付け'},
   {to: '/docs/rule', title: '遊ぶときのルール', description: 'サーバー全体・アカウント保護の決まり'},
