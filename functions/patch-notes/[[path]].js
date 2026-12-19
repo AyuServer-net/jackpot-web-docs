@@ -35,10 +35,12 @@ export async function onRequest({request, params = {}}) {
   // Keep failure diagnostics local to this request. Never forward upstream bodies or errors.
   let source = 'request';
   async function fetchPublished(url, init) {
-    source = 'network';
-    const response = await fetch(url, {...init, headers: {
+    source = 'init';
+    const upstream = new Request(url, {...init, headers: {
       ...init.headers, 'user-agent': 'AyuServer-Docs/1.0',
     }});
+    source = 'network';
+    const response = await fetch(upstream);
     source = response.ok ? 'content' : 'http-' + response.status;
     return response;
   }

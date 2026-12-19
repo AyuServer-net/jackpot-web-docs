@@ -62,10 +62,14 @@ async function getJson(url, fetchImpl) {
     const response = await fetchImpl.call(globalThis, String(url), {
       method: 'GET',
       headers: {accept: 'application/json', 'cache-control': 'no-store'},
-      redirect: 'error',
+      // Return redirects to the status check below without following them.
+      redirect: 'manual',
       signal: controller.signal,
     });
-    if (!response.ok) return {ok: false, status: response.status};
+    if (!response.ok) {
+      await response.body?.cancel().catch(() => {});
+      return {ok: false, status: response.status};
+    }
     return {ok: true, data: await response.json()};
   } catch {
     return {ok: false};

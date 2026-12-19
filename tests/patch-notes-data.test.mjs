@@ -96,7 +96,7 @@ test('detail is returned only when Hub slug, revision, and patch schema are vali
   assert.equal(calledUrl, 'https://hub.ayuserver.net/api/v1/public/patch-notes/life-1-0-0');
   assert.equal(requestOptions.headers['cache-control'], 'no-store');
   assert.equal('cache' in requestOptions, false);
-  assert.equal(requestOptions.redirect, 'error');
+  assert.equal(requestOptions.redirect, 'manual');
   assert.deepEqual(result, {kind: 'ok', item: note()});
 
   const wrongSlug = await readPatchNote('life-1-0-0', async () => jsonResponse(note({slug: 'somebody-elses-note'})));
@@ -117,6 +117,12 @@ test('invalid and missing details are distinguished from Hub failures', async ()
 
   const notFound = await readPatchNote('unknown-slug', async () => jsonResponse({}, 404));
   assert.deepEqual(notFound, {kind: 'not-found'});
+
+  const moved = await readPatchNote('unknown-slug', async (url, options) => {
+    assert.equal(options.redirect, 'manual');
+    return Response.redirect('https://docs.example/other', 302);
+  });
+  assert.deepEqual(moved, {kind: 'unavailable'});
 
   const unavailable = await readPatchNote('unknown-slug', async () => jsonResponse({}, 503));
   assert.deepEqual(unavailable, {kind: 'unavailable'});

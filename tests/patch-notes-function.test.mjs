@@ -32,10 +32,10 @@ async function withFetch(t, fetchImpl) {
 
 test('list route renders Hub data as HTML with no-store response headers', async t => {
   let calledUrl;
-  await withFetch(t, async (url, options) => {
-    calledUrl = new URL(url).toString();
-    assert.equal(options.headers['cache-control'], 'no-store');
-    assert.equal('cache' in options, false);
+  await withFetch(t, async upstream => {
+    calledUrl = upstream.url;
+    assert.equal(upstream.headers.get('cache-control'), 'no-store');
+    assert.equal(upstream.headers.get('user-agent'), 'AyuServer-Docs/1.0');
     return jsonResponse({items: [note()], hasMore: false});
   });
 
@@ -56,9 +56,9 @@ test('list route renders Hub data as HTML with no-store response headers', async
 
 test('successful detail returns the revision and slug headers with escaped plain text', async t => {
   let calledUrl;
-  await withFetch(t, async (url, options) => {
-    calledUrl = String(url);
-    assert.equal(options.redirect, 'error');
+  await withFetch(t, async upstream => {
+    calledUrl = upstream.url;
+    assert.equal(upstream.redirect, 'manual');
     return jsonResponse(note());
   });
 
