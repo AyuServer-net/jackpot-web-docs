@@ -94,7 +94,8 @@ test('detail is returned only when Hub slug, revision, and patch schema are vali
   });
 
   assert.equal(calledUrl, 'https://hub.ayuserver.net/api/v1/public/patch-notes/life-1-0-0');
-  assert.equal(requestOptions.cache, 'no-store');
+  assert.equal(requestOptions.headers['cache-control'], 'no-store');
+  assert.equal('cache' in requestOptions, false);
   assert.equal(requestOptions.redirect, 'error');
   assert.deepEqual(result, {kind: 'ok', item: note()});
 

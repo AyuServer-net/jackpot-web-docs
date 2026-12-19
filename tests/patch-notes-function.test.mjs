@@ -34,7 +34,8 @@ test('list route renders Hub data as HTML with no-store response headers', async
   let calledUrl;
   await withFetch(t, async (url, options) => {
     calledUrl = new URL(url).toString();
-    assert.equal(options.cache, 'no-store');
+    assert.equal(options.headers['cache-control'], 'no-store');
+    assert.equal('cache' in options, false);
     return jsonResponse({items: [note()], hasMore: false});
   });
 

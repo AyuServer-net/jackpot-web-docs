@@ -54,20 +54,23 @@ function parseListOptions(request) {
 }
 
 async function getJson(url, fetchImpl) {
-  const response = await fetchImpl(url, {
-    method: 'GET',
-    headers: {accept: 'application/json'},
-    cache: 'no-store',
-    redirect: 'error',
-    signal: AbortSignal.timeout(6000),
-  });
-
-  if (!response.ok) return {ok: false, status: response.status};
-
+  // Some Pages runtimes reject RequestInit.cache. Both public endpoints
+  // and this page also set Cache-Control: no-store on their responses.
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 6000);
   try {
+    const response = await fetchImpl.call(globalThis, String(url), {
+      method: 'GET',
+      headers: {accept: 'application/json', 'cache-control': 'no-store'},
+      redirect: 'error',
+      signal: controller.signal,
+    });
+    if (!response.ok) return {ok: false, status: response.status};
     return {ok: true, data: await response.json()};
   } catch {
     return {ok: false};
+  } finally {
+    clearTimeout(timer);
   }
 }
 
