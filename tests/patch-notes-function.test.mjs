@@ -106,6 +106,7 @@ test('invalid nested slugs and upstream outages fail closed', async t => {
     params: {path: 'life-1-0-0'},
   });
   assert.equal(unavailable.status, 503);
+  assert.equal(unavailable.headers.get('x-ayu-patch-source'), 'http-503');
   assert.equal(unavailable.headers.get('x-ayu-patch-revision'), null);
 });
 

@@ -18,9 +18,10 @@ function respond(html, status = 200, extraHeaders = {}) {
   });
 }
 
-function respondWithError(result, status) {
+function respondWithError(result, status, source) {
   try {
-    return respond(renderErrorPage(result), status);
+    return respond(renderErrorPage(result), status, status === 503 && source
+      ? {'x-ayu-patch-source': source} : {});
   } catch {
     return respond(FALLBACK_HTML, status);
   }
@@ -31,16 +32,27 @@ export async function onRequest({request, params = {}}) {
     return respondWithError({kind: 'invalid-request'}, 405);
   }
 
+  // Keep failure diagnostics local to this request. Never forward upstream bodies or errors.
+  let source = 'request';
+  async function fetchPublished(url, init) {
+    source = 'network';
+    const response = await fetch(url, {...init, headers: {
+      ...init.headers, 'user-agent': 'AyuServer-Docs/1.0',
+    }});
+    source = response.ok ? 'content' : 'http-' + response.status;
+    return response;
+  }
+
   // Catch-all routes can supply an array of matched path segments.
   const path = Array.isArray(params.path) ? params.path.join('/') : (params.path ?? '');
   if (typeof path !== 'string') return respondWithError({kind: 'not-found'}, 404);
   if (!path) {
     try {
-      const result = await readPatchNotesList(request);
+      const result = await readPatchNotesList(request, fetchPublished);
       if (result.kind === 'ok') return respond(renderListPage(result));
-      return respondWithError(result, result.kind === 'invalid-request' ? 400 : 503);
+      return respondWithError(result, result.kind === 'invalid-request' ? 400 : 503, source);
     } catch {
-      return respondWithError({kind: 'unavailable'}, 503);
+      return respondWithError({kind: 'unavailable'}, 503, 'render');
     }
   }
 
@@ -49,9 +61,9 @@ export async function onRequest({request, params = {}}) {
   }
 
   try {
-    const result = await readPatchNote(path);
+    const result = await readPatchNote(path, fetchPublished);
     if (result.kind === 'not-found') return respondWithError(result, 404);
-    if (result.kind !== 'ok') return respondWithError(result, 503);
+    if (result.kind !== 'ok') return respondWithError(result, 503, source);
 
     const {item} = result;
     const response = respond(renderDetailPage(result), 200, {
@@ -60,6 +72,6 @@ export async function onRequest({request, params = {}}) {
     });
     return response;
   } catch {
-    return respondWithError({kind: 'unavailable'}, 503);
+    return respondWithError({kind: 'unavailable'}, 503, 'render');
   }
 }
