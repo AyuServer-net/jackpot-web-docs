@@ -26,4 +26,4 @@ sidebar_position: 1
 | **JackPot ガイド** | 最初のプレイ、サーバー案内、財布・送金・ATM、Market、PlayerPortal | [JackPot ガイド概要](./jackpot/overview.md) |
 | **困ったとき** | 接続トラブル、ASID 登録・連携エラー、運営への相談窓口 | [困ったとき](./help/troubleshooting.md) |
 
-運営からの最新告知は [更新情報](/blog) および [AyuServer Hub](https://hub.ayuserver.net/)・[Discord](https://dc.ayuserver.net/) で確認できます。
+[パッチノート](https://docs.ayuserver.net/patch-notes) で新機能や修正内容を確認できます。運営からのお知らせは [AyuServer Hub](https://hub.ayuserver.net/)・[Discord](https://dc.ayuserver.net/) でも配信しています。

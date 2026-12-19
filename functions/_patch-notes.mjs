@@ -1,0 +1,126 @@
+const HUB_API = 'https://hub.ayuserver.net/api/v1/public/patch-notes';
+const PAGE_SIZE = 20;
+const MAX_OFFSET = 500_000;
+
+export const TARGETS = Object.freeze(['life', 'portal', 'hub', 'asid', 'docs', 'all']);
+
+const KINDS = new Set(['add', 'chg', 'fix', 'del', 'improve', 'known']);
+const MODES = new Set(['compact', 'full', 'link']);
+const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,119}$/;
+
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const isText = (value, maxLength = 20_000) => typeof value === 'string' && value.length <= maxLength;
+const singleLineControlPattern = /[\u0000-\u001f\u007f]/;
+const multiLineControlPattern = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
+const isSingleLineText = (value, maxLength) => isText(value, maxLength) && !singleLineControlPattern.test(value);
+const isMultiLineText = (value, maxLength) => isText(value, maxLength) && !multiLineControlPattern.test(value);
+const isDate = value => typeof value === 'string' && value.length > 0 && Number.isFinite(Date.parse(value));
+
+function isPatch(value) {
+  return isRecord(value) &&
+    TARGETS.includes(value.target) &&
+    isSingleLineText(value.version, 24) &&
+    MODES.has(value.mode) &&
+    Array.isArray(value.items) && value.items.length >= 1 && value.items.length <= 60 &&
+    value.items.every(item => isRecord(item) && KINDS.has(item.kind) &&
+      isSingleLineText(item.title, 80) && item.title.length > 0 &&
+      isMultiLineText(item.description, 1_200));
+}
+
+function isPatchNote(value, {requireRevision = false} = {}) {
+  return isRecord(value) &&
+    typeof value.slug === 'string' && SLUG_PATTERN.test(value.slug) &&
+    isSingleLineText(value.title, 120) && value.title.length > 0 &&
+    isMultiLineText(value.summary, 500) &&
+    isDate(value.publishedAt) &&
+    (value.updatedAt === null || value.updatedAt === undefined || isDate(value.updatedAt)) &&
+    isPatch(value.patch) &&
+    (!requireRevision || (Number.isSafeInteger(value.revision) && value.revision > 0));
+}
+
+function parseListOptions(request) {
+  const url = new URL(request.url);
+  const target = url.searchParams.get('target') ?? '';
+  const rawOffset = url.searchParams.get('offset') ?? '0';
+  const q = (url.searchParams.get('q') ?? '').trim();
+  const offset = Number(rawOffset);
+
+  if ((target !== '' && !TARGETS.includes(target)) || !/^(?:0|[1-9]\d*)$/.test(rawOffset) ||
+      !Number.isSafeInteger(offset) || offset > MAX_OFFSET || q.length > 80) {
+    return null;
+  }
+
+  return {target, offset, q};
+}
+
+async function getJson(url, fetchImpl) {
+  const response = await fetchImpl(url, {
+    method: 'GET',
+    headers: {accept: 'application/json'},
+    cache: 'no-store',
+    redirect: 'error',
+    signal: AbortSignal.timeout(6000),
+  });
+
+  if (!response.ok) return {ok: false, status: response.status};
+
+  try {
+    return {ok: true, data: await response.json()};
+  } catch {
+    return {ok: false};
+  }
+}
+
+export async function readPatchNotesList(request, fetchImpl = globalThis.fetch) {
+  const options = parseListOptions(request);
+  if (!options) return {kind: 'invalid-request'};
+
+  const url = new URL(HUB_API);
+  url.searchParams.set('limit', String(PAGE_SIZE));
+  url.searchParams.set('offset', String(options.offset));
+  if (options.target) url.searchParams.set('target', options.target);
+  if (options.q) url.searchParams.set('q', options.q);
+
+  try {
+    const result = await getJson(url, fetchImpl);
+    if (!result.ok || !isRecord(result.data) || !Array.isArray(result.data.items) ||
+        result.data.items.length > PAGE_SIZE || !result.data.items.every(item => isPatchNote(item) &&
+          (!options.target || item.patch.target === options.target)) ||
+        typeof result.data.hasMore !== 'boolean') {
+      return {kind: 'unavailable'};
+    }
+
+    return {
+      kind: 'ok',
+      ...options,
+      items: result.data.items,
+      hasMore: result.data.hasMore && options.offset + PAGE_SIZE <= MAX_OFFSET,
+    };
+  } catch {
+    return {kind: 'unavailable'};
+  }
+}
+
+export async function readPatchNote(slug, fetchImpl = globalThis.fetch) {
+  if (typeof slug !== 'string' || !SLUG_PATTERN.test(slug)) {
+    return {kind: 'not-found'};
+  }
+
+  try {
+    const result = await getJson(`${HUB_API}/${encodeURIComponent(slug)}`, fetchImpl);
+    if (!result.ok) return result.status === 404 ? {kind: 'not-found'} : {kind: 'unavailable'};
+    if (!isPatchNote(result.data, {requireRevision: true}) || result.data.slug !== slug) {
+      return {kind: 'unavailable'};
+    }
+
+    return {kind: 'ok', item: result.data};
+  } catch {
+    return {kind: 'unavailable'};
+  }
+}
+
+export function isValidPatchNoteSlug(value) {
+  return typeof value === 'string' && SLUG_PATTERN.test(value);
+}
+
+export const PATCH_NOTE_PAGE_SIZE = PAGE_SIZE;

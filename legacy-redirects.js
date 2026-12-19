@@ -45,5 +45,4 @@ export const legacyRedirects = [
     '/docs/play/commands',
   ]},
   {to: '/docs/question', from: ['/docs/donation', '/docs/recruit', '/docs/vote']},
-  {to: '/blog', from: ['/blog/patch/1.0.0', '/blog/patch/1.0.1']},
 ];

@@ -48,7 +48,7 @@ const config = {
           {to: '/docs/ayuserver/overview', label: 'AyuServer 概要', position: 'left'},
           {to: '/docs/register-asid', label: 'ASID 新規登録', position: 'left'},
           {to: '/docs/jackpot/overview', label: 'JackPot ガイド', position: 'left'},
-          {to: '/blog', label: '更新情報', position: 'left'},
+          {href: 'https://docs.ayuserver.net/patch-notes', target: '_self', label: 'パッチノート', position: 'left'},
           {href: 'https://id.ayuserver.net/register', label: 'ASID 登録ページ', position: 'right'},
           {href: 'https://portal.ayuserver.net/', label: 'PlayerPortal', position: 'right'},
           {href: 'https://hub.ayuserver.net/', label: 'Hub', position: 'right'},

@@ -1,0 +1,65 @@
+import {renderDetailPage, renderErrorPage, renderListPage} from '../../patch-notes/html.mjs';
+import {isValidPatchNoteSlug, readPatchNote, readPatchNotesList} from '../_patch-notes.mjs';
+
+const RESPONSE_HEADERS = {
+  'content-type': 'text/html; charset=utf-8',
+  'cache-control': 'no-store',
+  'x-content-type-options': 'nosniff',
+  'content-security-policy': "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  'referrer-policy': 'strict-origin-when-cross-origin',
+};
+
+const FALLBACK_HTML = '<!doctype html><html lang="ja"><meta charset="utf-8"><title>パッチノート</title><h1>パッチノートを表示できません</h1><a href="/patch-notes">一覧に戻る</a></html>';
+
+function respond(html, status = 200, extraHeaders = {}) {
+  return new Response(typeof html === 'string' ? html : FALLBACK_HTML, {
+    status,
+    headers: {...RESPONSE_HEADERS, ...extraHeaders},
+  });
+}
+
+function respondWithError(result, status) {
+  try {
+    return respond(renderErrorPage(result), status);
+  } catch {
+    return respond(FALLBACK_HTML, status);
+  }
+}
+
+export async function onRequest({request, params = {}}) {
+  if (request.method !== 'GET') {
+    return respondWithError({kind: 'invalid-request'}, 405);
+  }
+
+  // Catch-all routes can supply an array of matched path segments.
+  const path = Array.isArray(params.path) ? params.path.join('/') : (params.path ?? '');
+  if (typeof path !== 'string') return respondWithError({kind: 'not-found'}, 404);
+  if (!path) {
+    try {
+      const result = await readPatchNotesList(request);
+      if (result.kind === 'ok') return respond(renderListPage(result));
+      return respondWithError(result, result.kind === 'invalid-request' ? 400 : 503);
+    } catch {
+      return respondWithError({kind: 'unavailable'}, 503);
+    }
+  }
+
+  if (path.includes('/') || !isValidPatchNoteSlug(path)) {
+    return respondWithError({kind: 'not-found'}, 404);
+  }
+
+  try {
+    const result = await readPatchNote(path);
+    if (result.kind === 'not-found') return respondWithError(result, 404);
+    if (result.kind !== 'ok') return respondWithError(result, 503);
+
+    const {item} = result;
+    const response = respond(renderDetailPage(result), 200, {
+      'x-ayu-patch-revision': String(item.revision),
+      'x-ayu-patch-slug': item.slug,
+    });
+    return response;
+  } catch {
+    return respondWithError({kind: 'unavailable'}, 503);
+  }
+}
