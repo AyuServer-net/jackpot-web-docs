@@ -1,43 +1,75 @@
-:root {
-  color-scheme: light dark;
-  --bg: light-dark(#f5f8fc, #101a28);
-  --paper: light-dark(#fff, #18273a);
-  --ink: light-dark(#152d48, #ebf4ff);
-  --muted: light-dark(#435874, #bad0e7);
-  --edge: light-dark(#617790, #91abc7);
-  --rule: light-dark(#dce5ef, #314660);
-  --link: light-dark(#15599b, #91caff);
-  font: 16px/1.7 system-ui, "Noto Sans JP", sans-serif;
-  color: var(--ink); background: var(--bg);
-}
 * { box-sizing: border-box }
 body, h1, h2, p, ol { margin: 0 }
+body {
+  display: flex; flex-direction: column; min-height: 100vh;
+  font: 16px/1.65 var(--ifm-font-family-base);
+  color: var(--ink); background: var(--bg);
+}
 a { color: var(--link); text-underline-offset: .26em; text-decoration: none }
-a:hover { text-decoration: underline }
+a:hover { color: var(--link-hover); text-decoration: underline }
 :focus-visible { outline: 3px solid var(--link); outline-offset: 3px }
-.skip { position: absolute; top: -8rem; background: var(--paper); padding: .6rem; z-index: 1 }
-.skip:focus { top: 0 }
-header { background: var(--paper); border-bottom: 1px solid var(--rule) }
-nav, footer, .brand, .meta, .counts { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem }
-header nav { max-width: 1200px; margin: auto; padding: .85rem 4%; font-size: .93rem }
-.brand { margin-right: auto; font-size: 1.1rem; font-weight: 780; color: var(--ink); gap: .6rem }
-[aria-current] { font-weight: 700; border-bottom: 2px solid }
-main, footer { width: min(92%, 880px); margin: 2rem auto; overflow-wrap: anywhere }
-footer { border-top: 1px solid var(--rule); padding-top: 1rem; font-size: .9rem }
-h1 { font-size: clamp(1.55rem, 4.3vw, 2.2rem); line-height: 1.4; letter-spacing: -.03em }
+.skip { position: fixed; top: -8rem; left: .75rem; background: var(--paper); padding: .6rem; z-index: 2 }
+.skip:focus { top: .5rem }
+header {
+  position: sticky; top: 0; z-index: 1; display: flex; align-items: center;
+  height: var(--ifm-navbar-height); padding: 0 var(--ifm-navbar-padding-horizontal, 1rem);
+  background: var(--paper); box-shadow: 0 1px 2px #0002;
+}
+.brand { display: flex; align-items: center; gap: .5rem; margin-inline-end: 1rem; color: var(--ink); font-weight: 700; white-space: nowrap }
+.brand:hover { text-decoration: none }
+#site-links { margin: 0; padding: 0; border: 0; color: inherit; background: var(--paper) }
+#site-links a { display: block; padding: .35rem var(--ifm-navbar-item-padding-horizontal, .75rem); color: inherit; font-weight: 500 }
+#site-links a:hover, #site-links [aria-current] { color: var(--link) }
+a svg { vertical-align: -.06em; margin-left: .28em }
+.icon { border-radius: 50%; width: 40px; height: 40px; flex: none; padding: 0; border: 0; background: transparent; color: var(--ink); cursor: pointer }
+.icon svg { display: block; margin: auto }
+.icon:is(:hover, :focus-visible) { background: var(--hover); color: var(--ink) }
+.icon:active { background: var(--pressed) }
+#theme-toggle { margin-inline-start: auto }
+:where(#theme-toggle) svg > * { display: none }
+[data-theme-choice=system] .icon .system, [data-theme-choice=light] .icon .light, [data-theme-choice=dark] .icon .dark { display: initial }
+@media (min-width: 997px) {
+  .menu-toggle { display: none }
+  #site-links { display: flex; flex: 1; position: static; width: auto; height: auto; overflow: visible; justify-content: space-between }
+  #site-links div { display: flex; align-items: center; white-space: nowrap }
+}
+@media (max-width: 996px) {
+  .navbar { padding-inline: .6rem }
+  .brand { margin-inline-end: 0 }
+  .menu-toggle { margin-right: .25rem }
+  #site-links {
+    position: fixed; inset: var(--ifm-navbar-height) auto auto 0;
+    width: min(100%, 22rem); max-height: calc(100dvh - var(--ifm-navbar-height));
+    padding: .6rem; border-radius: 0 0 .65rem 0; box-shadow: 0 .5rem 1.5rem #0002;
+  }
+  #site-links::backdrop { top: var(--ifm-navbar-height); background: #08152670 }
+  #site-links a { padding-block: .65rem; border-radius: .4rem }
+  #site-links a:hover, #site-links [aria-current] { background: var(--hover) }
+  #site-links div + div { border-top: 1px solid var(--rule); margin-top: .45rem; padding-top: .45rem }
+}
+footer { padding: 2rem 1rem; background: #303846; color: #ebedf0 }
+.columns { max-width: 1288px; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 0 auto 1rem }
+.columns h2 { color: #fff; margin-bottom: 1rem; font-size: 1rem; line-height: 1.25 }
+.columns a { display: block; width: fit-content; color: inherit; line-height: 2 }
+.columns a:hover { color: var(--ifm-footer-link-hover-color) }
+footer :focus-visible { outline-color: var(--docs-focus) }
+.copyright { text-align: center }
+@media (max-width: 1440px) { .columns { max-width: 1108px } }
+@media (max-width: 996px) { .columns { grid-template-columns: 1fr; gap: 1rem } }
+
+main { width: min(92%, 960px); flex: 1; margin: 2rem auto; overflow-wrap: anywhere }
+main nav, .meta, .counts { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1rem }
+h1, h2 { color: var(--heading) }
+h1 { font-size: clamp(1.75rem, 3vw, 2.5rem); line-height: 1.35; text-wrap: balance }
 h2 { font-size: 1.25rem; line-height: 1.5 }
 .landscape { display: block; width: 100%; height: auto; image-rendering: pixelated }
-.banner, article { border-radius: 14px; overflow: hidden }
-.banner { display: grid; background: #163a5b }
-.banner > * { grid-area: 1/1 }
-.banner .landscape { height: clamp(132px, 21vw, 194px); object-fit: cover }
-.banner h1 { display: flex; align-items: end; padding: 3%; background: linear-gradient(0deg, #0a244ded, transparent 80%); color: white }
-form { display: grid; grid-template-columns: auto 1fr auto; gap: .6rem; margin: 1.5rem 0 1rem }
-button, select, input { background: var(--paper); color: inherit; font: inherit; padding: .62rem .85rem; min-width: 0; border: 1px solid var(--edge); border-radius: 9px }
+.empty, article { border-radius: .65rem; overflow: hidden }
+form { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: .6rem; margin: 1.5rem 0 1rem }
+form button, select, input { background: var(--paper); color: inherit; font: inherit; padding: .62rem .8rem; min-width: 0; border: 1px solid var(--edge); border-radius: 9px }
 input::placeholder { color: var(--muted); opacity: 1 }
-button { border: 0; padding-inline: 1.6rem; color: light-dark(#fff, #0a1a2c); background: light-dark(#18578f, #9ccaff); font-weight: 700; cursor: pointer }
-button:is(:hover, :focus-visible) { background: light-dark(#114574, #75b5ff) }
-button:active { background: light-dark(#103c64, #62aaff) }
+form button { border: 0; padding-inline: 1.6rem; color: var(--on-primary); background: var(--link); font-weight: 700; cursor: pointer }
+form button:is(:hover, :focus-visible) { background: var(--link-hover) }
+form button:active { background: var(--link-pressed) }
 .clear, .back { display: inline-block; font-size: .95rem; padding: .4rem 0 }
 article { background: var(--paper); border: 1px solid var(--rule); margin: .95rem 0 }
 .teaser, .inside { padding: clamp(1rem, 3.8vw, 2rem) }
@@ -56,16 +88,19 @@ p { margin-top: .55rem; color: var(--muted); white-space: pre-wrap }
 .improve { background: #efe6ff; color: #573297 }
 .known { background: #e8edf3; color: #424d60 }
 ol { padding: 0; margin-top: 1.6rem; list-style: none }
-li { display: grid; grid-template-columns: 7rem 1fr; align-items: start; justify-items: start; gap: .6rem; border-top: 1px solid var(--rule); padding: 1.3rem 0 }
+li { display: grid; grid-template-columns: 7rem minmax(0, 1fr); align-items: start; justify-items: start; gap: .6rem; border-top: 1px solid var(--rule); padding: 1.3rem 0 }
 li:last-child { padding-bottom: 0 }
 main nav { margin: 1.5rem 0 }
 .next { margin-left: auto }
-.empty { text-align: center; padding: 4rem 0 }
+.empty { text-align: center; margin-top: 1.75rem; border: 1px solid var(--rule); background: var(--paper) }
+.empty p { margin: 0; padding: 1.6rem .9rem; text-wrap: balance }
+main nav:empty { display: none }
+input:hover, select:hover { border-color: var(--link) }
 @media (max-width: 600px) {
-  .brand { width: 100% }
   form { grid-template-columns: minmax(0, 1fr) auto }
   select { grid-column: 1/-1 }
   li { grid-template-columns: 1fr }
-  button { padding-inline: 1.1rem }
+  form button { padding-inline: 1.1rem }
+  input { padding-inline: .5rem }
   main { margin-top: 1rem }
 }

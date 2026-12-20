@@ -13,7 +13,7 @@ const files = new Map([
   ['_headers', '/\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow\n'],
   ['_redirects', read('static/_redirects').toString().trimEnd() + '\n/docs / 302\n/docs/* / 302\n'],
 ]);
-for (const asset of ['_routes.json', 'patch-notes.css', 'img/logo.svg', 'img/patch-landscape.svg']) {
+for (const asset of ['_routes.json', 'docs-theme.css', 'site-theme.js', 'patch-notes.css', 'img/logo.svg', 'img/patch-landscape.svg']) {
   files.set(asset, read('static/' + asset));
 }
 

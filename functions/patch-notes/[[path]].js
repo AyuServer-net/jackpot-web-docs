@@ -5,7 +5,7 @@ const RESPONSE_HEADERS = {
   'content-type': 'text/html; charset=utf-8',
   'cache-control': 'no-store',
   'x-content-type-options': 'nosniff',
-  'content-security-policy': "default-src 'none'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+  'content-security-policy': "default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   'referrer-policy': 'strict-origin-when-cross-origin',
 };
 
@@ -18,16 +18,19 @@ function respond(html, status = 200, extraHeaders = {}) {
   });
 }
 
-function respondWithError(result, status, source) {
-  try {
-    return respond(renderErrorPage(result), status, status === 503 && source
-      ? {'x-ayu-patch-source': source} : {});
-  } catch {
-    return respond(FALLBACK_HTML, status);
+export async function onRequest({request, params = {}, data}) {
+  // Only the loopback staging server sets this internal flag.
+  const guidesVisible = data?.localGuides === true;
+  function respondWithError(result, status, source) {
+    try {
+      return respond(renderErrorPage(result, guidesVisible), status, status === 503 && source
+        ? {'x-ayu-patch-source': source} : {});
+    } catch {
+      return respond(FALLBACK_HTML, status);
+    }
   }
-}
 
-export async function onRequest({request, params = {}}) {
+
   if (request.method !== 'GET') {
     return respondWithError({kind: 'invalid-request'}, 405);
   }
@@ -51,7 +54,7 @@ export async function onRequest({request, params = {}}) {
   if (!path) {
     try {
       const result = await readPatchNotesList(request, fetchPublished);
-      if (result.kind === 'ok') return respond(renderListPage(result));
+      if (result.kind === 'ok') return respond(renderListPage(result, guidesVisible));
       return respondWithError(result, result.kind === 'invalid-request' ? 400 : 503, source);
     } catch {
       return respondWithError({kind: 'unavailable'}, 503, 'render');
@@ -68,7 +71,7 @@ export async function onRequest({request, params = {}}) {
     if (result.kind !== 'ok') return respondWithError(result, 503, source);
 
     const {item} = result;
-    const response = respond(renderDetailPage(result), 200, {
+    const response = respond(renderDetailPage(result, guidesVisible), 200, {
       'x-ayu-patch-revision': String(item.revision),
       'x-ayu-patch-slug': item.slug,
     });

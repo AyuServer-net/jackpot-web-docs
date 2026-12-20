@@ -1,0 +1,46 @@
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f8fc, #121d2b);
+  --paper: light-dark(#fff, #182638);
+  --ink: light-dark(#1b2d42, #e6effb);
+  --muted: light-dark(#435874, #b7cae1);
+  --heading: light-dark(#10243c, #f5f9ff);
+  --link: light-dark(#18578f, #9ccaff);
+  --edge: light-dark(#617790, #91abc7);
+  --hover: light-dark(#e1eefd, #253e5c);
+  --pressed: light-dark(#c9e1fc, #2e4c70);
+  --on-primary: light-dark(#fff, #0a1a2c);
+  --focus: light-dark(#0055ba, #94ceff);
+  --link-hover: light-dark(#164e81, #75b5ff);
+  --link-pressed: light-dark(#144a7a, #62aaff);
+  --rule: light-dark(#bfcede, #405570);
+  --ifm-font-family-base: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+  --ifm-navbar-height: 3.75rem;
+}
+
+html[data-theme='light'] { color-scheme: light }
+html[data-theme='dark'] { color-scheme: dark }
+
+.footer--dark {
+  --ifm-heading-color: #fff;
+  --ifm-footer-link-hover-color: #b7dcff;
+  --docs-focus: #b7dcff;
+}
+
+@media (min-width: 997px) and (max-width: 1340px) {
+  .navbar {
+    --ifm-navbar-item-padding-horizontal: clamp(0.25rem, 2.5vw - 1.3rem, 0.75rem);
+    --ifm-navbar-padding-horizontal: 0.6rem;
+    font-size: clamp(0.875rem, 1.2vw, 1rem);
+  }
+
+  .navbar__brand {
+    margin-inline-end: 0.5rem;
+  }
+}
+
+.navbar [aria-current='page'],
+.navbar .navbar__link--active {
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
