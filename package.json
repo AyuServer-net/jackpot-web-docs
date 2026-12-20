@@ -5,7 +5,9 @@
   "scripts": {
     "docusaurus": "docusaurus",
     "start": "docusaurus start",
-    "build": "docusaurus build",
+    "build": "node scripts/build-public.mjs",
+    "build:staging": "docusaurus build --out-dir build-staging",
+    "serve:staging": "docusaurus serve --dir build-staging --host 127.0.0.1 --port 3210 --no-open",
     "swizzle": "docusaurus swizzle",
     "deploy": "docusaurus deploy",
     "clear": "docusaurus clear",
