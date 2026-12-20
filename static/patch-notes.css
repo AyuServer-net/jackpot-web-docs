@@ -3,7 +3,8 @@
   --bg: light-dark(#f5f8fc, #101a28);
   --paper: light-dark(#fff, #18273a);
   --ink: light-dark(#152d48, #ebf4ff);
-  --muted: light-dark(#53677f, #bad0e7);
+  --muted: light-dark(#435874, #bad0e7);
+  --edge: light-dark(#617790, #91abc7);
   --rule: light-dark(#dce5ef, #314660);
   --link: light-dark(#15599b, #91caff);
   font: 16px/1.7 system-ui, "Noto Sans JP", sans-serif;
@@ -32,9 +33,11 @@ h2 { font-size: 1.25rem; line-height: 1.5 }
 .banner .landscape { height: clamp(132px, 21vw, 194px); object-fit: cover }
 .banner h1 { display: flex; align-items: end; padding: 3%; background: linear-gradient(0deg, #0a244ded, transparent 80%); color: white }
 form { display: grid; grid-template-columns: auto 1fr auto; gap: .6rem; margin: 1.5rem 0 1rem }
-button, select, input { background: var(--paper); color: inherit; font: inherit; padding: .62rem .85rem; min-width: 0; border: 1px solid var(--rule); border-radius: 9px }
-button { border: 0; padding-inline: 1.6rem; color: #fff; background: #18578f; font-weight: 700; cursor: pointer }
-button:hover { background: #114574 }
+button, select, input { background: var(--paper); color: inherit; font: inherit; padding: .62rem .85rem; min-width: 0; border: 1px solid var(--edge); border-radius: 9px }
+input::placeholder { color: var(--muted); opacity: 1 }
+button { border: 0; padding-inline: 1.6rem; color: light-dark(#fff, #0a1a2c); background: light-dark(#18578f, #9ccaff); font-weight: 700; cursor: pointer }
+button:is(:hover, :focus-visible) { background: light-dark(#114574, #75b5ff) }
+button:active { background: light-dark(#103c64, #62aaff) }
 .clear, .back { display: inline-block; font-size: .95rem; padding: .4rem 0 }
 article { background: var(--paper); border: 1px solid var(--rule); margin: .95rem 0 }
 .teaser, .inside { padding: clamp(1rem, 3.8vw, 2rem) }
