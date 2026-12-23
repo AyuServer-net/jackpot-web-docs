@@ -23,14 +23,14 @@ const jsonResponse = (data, status = 200) => new Response(JSON.stringify(data), 
   headers: {'content-type': 'application/json'},
 });
 
-test('default list request leaves target open and pins page size and offset to the Hub API', async () => {
+test('default list request leaves target open and pins page size and offset to the Control API', async () => {
   let calledUrl;
   const result = await readPatchNotesList(new Request('https://docs.example/patch-notes'), async url => {
     calledUrl = new URL(url).toString();
     return jsonResponse({items: [note()], hasMore: true});
   });
 
-  assert.equal(calledUrl, 'https://hub.ayuserver.net/api/v1/public/patch-notes?limit=20&offset=0');
+  assert.equal(calledUrl, 'https://control.ayuserver.net/api/v1/public/patch-notes?limit=20&offset=0');
   assert.deepEqual(result, {
     kind: 'ok', target: '', offset: 0, q: '', items: [note()], hasMore: true,
   });
@@ -46,7 +46,7 @@ test('target, offset, and trimmed search are passed through after validation', a
     },
   );
 
-  assert.equal(calledUrl, 'https://hub.ayuserver.net/api/v1/public/patch-notes?limit=20&offset=20&target=docs&q=%E8%A8%98%E4%BA%8B');
+  assert.equal(calledUrl, 'https://control.ayuserver.net/api/v1/public/patch-notes?limit=20&offset=20&target=docs&q=%E8%A8%98%E4%BA%8B');
   assert.equal(result.kind, 'ok');
   assert.equal(result.target, 'docs');
   assert.equal(result.offset, 20);
@@ -70,7 +70,7 @@ test('invalid target, offset, and overlong search are rejected without fetching'
   assert.equal(fetchCalls, 0);
 });
 
-test('malformed Hub responses and fetch failures become an unavailable result', async () => {
+test('malformed Control responses and fetch failures become an unavailable result', async () => {
   const malformed = await readPatchNotesList(
     new Request('https://docs.example/patch-notes'),
     async () => jsonResponse({items: [note({slug: '<script>'})], hasMore: false}),
@@ -84,7 +84,7 @@ test('malformed Hub responses and fetch failures become an unavailable result', 
   assert.deepEqual(rejected, {kind: 'unavailable'});
 });
 
-test('detail is returned only when Hub slug, revision, and patch schema are valid', async () => {
+test('detail is returned only when the upstream slug, revision, and patch schema are valid', async () => {
   let calledUrl;
   let requestOptions;
   const result = await readPatchNote('life-1-0-0', async (url, options) => {
@@ -93,7 +93,7 @@ test('detail is returned only when Hub slug, revision, and patch schema are vali
     return jsonResponse(note());
   });
 
-  assert.equal(calledUrl, 'https://hub.ayuserver.net/api/v1/public/patch-notes/life-1-0-0');
+  assert.equal(calledUrl, 'https://control.ayuserver.net/api/v1/public/patch-notes/life-1-0-0');
   assert.equal(requestOptions.headers['cache-control'], 'no-store');
   assert.equal('cache' in requestOptions, false);
   assert.equal(requestOptions.redirect, 'manual');
@@ -106,7 +106,7 @@ test('detail is returned only when Hub slug, revision, and patch schema are vali
   assert.deepEqual(wrongRevision, {kind: 'unavailable'});
 });
 
-test('invalid and missing details are distinguished from Hub failures', async () => {
+test('invalid and missing details are distinguished from upstream failures', async () => {
   let fetchCalls = 0;
   const invalidSlug = await readPatchNote('bad/slug', async () => {
     fetchCalls += 1;

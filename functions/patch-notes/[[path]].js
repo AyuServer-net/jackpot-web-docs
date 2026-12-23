@@ -18,7 +18,7 @@ function respond(html, status = 200, extraHeaders = {}) {
   });
 }
 
-export async function onRequest({request, params = {}, data}) {
+export async function onRequest({request, params = {}, data, env}) {
   // Only the loopback staging server sets this internal flag.
   const guidesVisible = data?.localGuides === true;
   function respondWithError(result, status, source) {
@@ -53,7 +53,7 @@ export async function onRequest({request, params = {}, data}) {
   if (typeof path !== 'string') return respondWithError({kind: 'not-found'}, 404);
   if (!path) {
     try {
-      const result = await readPatchNotesList(request, fetchPublished);
+      const result = await readPatchNotesList(request, fetchPublished, env);
       if (result.kind === 'ok') return respond(renderListPage(result, guidesVisible));
       return respondWithError(result, result.kind === 'invalid-request' ? 400 : 503, source);
     } catch {
@@ -66,7 +66,7 @@ export async function onRequest({request, params = {}, data}) {
   }
 
   try {
-    const result = await readPatchNote(path, fetchPublished);
+    const result = await readPatchNote(path, fetchPublished, env);
     if (result.kind === 'not-found') return respondWithError(result, 404);
     if (result.kind !== 'ok') return respondWithError(result, 503, source);
 

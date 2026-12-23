@@ -30,12 +30,14 @@ async function withFetch(t, fetchImpl) {
   t.after(() => { globalThis.fetch = previous; });
 }
 
-test('list route renders Hub data as HTML with no-store response headers', async t => {
+test('list route renders Control data as HTML with no-store response headers', async t => {
   let calledUrl;
   await withFetch(t, async upstream => {
     calledUrl = upstream.url;
     assert.equal(upstream.headers.get('cache-control'), 'no-store');
     assert.equal(upstream.headers.get('user-agent'), 'AyuServer-Docs/1.0');
+    assert.equal(upstream.headers.get('CF-Access-Client-Id'), null);
+    assert.equal(upstream.headers.get('CF-Access-Client-Secret'), null);
     return jsonResponse({items: [note()], hasMore: false});
   });
 
@@ -45,7 +47,7 @@ test('list route renders Hub data as HTML with no-store response headers', async
   });
   const html = await response.text();
 
-  assert.equal(calledUrl, 'https://hub.ayuserver.net/api/v1/public/patch-notes?limit=20&offset=0');
+  assert.equal(calledUrl, 'https://control.ayuserver.net/api/v1/public/patch-notes?limit=20&offset=0');
   assert.equal(response.status, 200);
   assert.match(response.headers.get('content-type'), /^text\/html; charset=utf-8$/);
   assert.equal(response.headers.get('cache-control'), 'no-store');
@@ -68,7 +70,7 @@ test('successful detail returns the revision and slug headers with escaped plain
   });
   const html = await response.text();
 
-  assert.equal(calledUrl, 'https://hub.ayuserver.net/api/v1/public/patch-notes/life-1-0-0');
+  assert.equal(calledUrl, 'https://control.ayuserver.net/api/v1/public/patch-notes/life-1-0-0');
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('x-ayu-patch-revision'), '42');
   assert.equal(response.headers.get('x-ayu-patch-slug'), 'life-1-0-0');
@@ -110,7 +112,7 @@ test('invalid nested slugs and upstream outages fail closed', async t => {
   assert.equal(unavailable.headers.get('x-ayu-patch-revision'), null);
 });
 
-test('invalid list parameters return 400 without calling Hub', async t => {
+test('invalid list parameters return 400 without calling the upstream', async t => {
   let fetchCalls = 0;
   await withFetch(t, async () => { fetchCalls += 1; return jsonResponse({items: [], hasMore: false}); });
   const response = await onRequest({
@@ -120,6 +122,87 @@ test('invalid list parameters return 400 without calling Hub', async t => {
 
   assert.equal(response.status, 400);
   assert.equal(fetchCalls, 0);
+});
+
+test('HTTPS endpoint overrides apply to list and detail and send both Access headers together', async t => {
+  const received = [];
+  await withFetch(t, async upstream => {
+    received.push(upstream);
+    return jsonResponse(new URL(upstream.url).pathname.endsWith('/life-1-0-0')
+      ? note() : {items: [note()], hasMore: false});
+  });
+  const base = 'https://localhost:8443/mock/public/patch-notes';
+  const token = {
+    PATCH_NOTES_CF_ACCESS_CLIENT_ID: 'synthetic-client-id',
+    PATCH_NOTES_CF_ACCESS_CLIENT_SECRET: 'synthetic-client-secret',
+  };
+  const cases = [
+    ['', token],
+    ['life-1-0-0', token],
+    ['', {PATCH_NOTES_CF_ACCESS_CLIENT_ID: token.PATCH_NOTES_CF_ACCESS_CLIENT_ID}],
+    ['', {PATCH_NOTES_CF_ACCESS_CLIENT_SECRET: token.PATCH_NOTES_CF_ACCESS_CLIENT_SECRET}],
+  ];
+  for (const [index, [path, credentials]] of cases.entries()) {
+    const response = await onRequest({
+      request: new Request('https://docs.example/patch-notes/' + path),
+      params: {path},
+      env: {PATCH_NOTES_API_BASE: base + '/', ...credentials},
+    });
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('CF-Access-Client-Id'), null);
+    assert.equal(response.headers.get('CF-Access-Client-Secret'), null);
+    assert.doesNotMatch(await response.text(), /synthetic-client-(id|secret)/);
+    assert.equal(received[index].url, base + (path ? '/' + path : '?limit=20&offset=0'));
+    assert.equal(received[index].headers.get('CF-Access-Client-Id'), index < 2 ? token.PATCH_NOTES_CF_ACCESS_CLIENT_ID : null);
+    assert.equal(received[index].headers.get('CF-Access-Client-Secret'), index < 2 ? token.PATCH_NOTES_CF_ACCESS_CLIENT_SECRET : null);
+  }
+});
+
+test('unsafe upstream overrides return 503 without any requests', async t => {
+  let fetchCalls = 0;
+  await withFetch(t, async () => { fetchCalls += 1; return jsonResponse({}); });
+  for (const base of [
+    'http://localhost:8443/patch-notes', '//control.example/patch-notes',
+    'https:///control.example/patch-notes', 'https://user:pass@control.example/patch-notes',
+    'https://control.example', 'https://control.example/patch-notes?',
+    'https://control.example/patch-notes#test', 'https://control.example/api/../patch-notes',
+    'https://control.example/api/%2e%2e/patch-notes', 'https://control.example\\patch-notes',
+    'https://control.example/patch-notes\n',
+  ]) {
+    for (const path of ['', 'life-1-0-0']) {
+      const response = await onRequest({
+        request: new Request('https://docs.example/patch-notes/' + path), params: {path},
+        env: {PATCH_NOTES_API_BASE: base},
+      });
+      assert.equal(response.status, 503, base);
+    }
+  }
+  assert.equal(fetchCalls, 0);
+});
+
+test('Access credentials stay upstream on redirects and errors', async t => {
+  const env = {
+    PATCH_NOTES_CF_ACCESS_CLIENT_ID: 'synthetic-client-id',
+    PATCH_NOTES_CF_ACCESS_CLIENT_SECRET: 'synthetic-client-secret',
+  };
+  let fetchCalls = 0;
+  await withFetch(t, async upstream => {
+    fetchCalls += 1;
+    assert.equal(upstream.redirect, 'manual');
+    assert.equal(upstream.headers.get('CF-Access-Client-Secret'), env.PATCH_NOTES_CF_ACCESS_CLIENT_SECRET);
+    if (fetchCalls === 1) return new Response(env.PATCH_NOTES_CF_ACCESS_CLIENT_SECRET, {
+      status: 302, headers: {location: 'https://redirect.example/' + env.PATCH_NOTES_CF_ACCESS_CLIENT_ID},
+    });
+    throw new Error(env.PATCH_NOTES_CF_ACCESS_CLIENT_SECRET);
+  });
+  for (const source of ['http-302', 'network']) {
+    const response = await onRequest({request: new Request('https://docs.example/patch-notes'), env});
+    assert.equal(response.status, 503);
+    assert.equal(response.headers.get('x-ayu-patch-source'), source);
+    assert.equal(response.headers.get('location'), null);
+    assert.doesNotMatch(await response.text(), /synthetic-client-(id|secret)/);
+  }
+  assert.equal(fetchCalls, 2);
 });
 
 test('Cloudflare applies Functions only to patch-note routes and redirects legacy URLs to the list', () => {

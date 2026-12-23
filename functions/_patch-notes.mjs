@@ -1,4 +1,5 @@
-const HUB_API = 'https://hub.ayuserver.net/api/v1/public/patch-notes';
+const CONTROL_API = 'https://control.ayuserver.net/api/v1/public/patch-notes';
+const API_BASE_PATTERN = /^https:\/\/[^/?#@%\\\s]+(\/[a-z0-9._~-]+(?:\/[a-z0-9._~-]+)*\/?)$/i;
 const PAGE_SIZE = 20;
 const MAX_OFFSET = 500_000;
 
@@ -53,7 +54,26 @@ function parseListOptions(request) {
   return {target, offset, q};
 }
 
-async function getJson(url, fetchImpl) {
+function patchApiUrl(env) {
+  const base = env?.PATCH_NOTES_API_BASE ?? CONTROL_API;
+  const match = typeof base === 'string' && API_BASE_PATTERN.exec(base);
+  if (!match || match[0] !== base) return null;
+  const url = new URL(base);
+  // Reject path traversal before using the endpoint for both list and detail requests.
+  if (url.pathname !== match[1]) return null;
+  url.pathname = url.pathname.replace(/\/$/, '');
+  return url;
+}
+
+async function getJson(url, fetchImpl, env) {
+  const headers = {accept: 'application/json', 'cache-control': 'no-store'};
+  const clientId = env?.PATCH_NOTES_CF_ACCESS_CLIENT_ID;
+  const clientSecret = env?.PATCH_NOTES_CF_ACCESS_CLIENT_SECRET;
+  if (typeof clientId === 'string' && clientId.trim() &&
+      typeof clientSecret === 'string' && clientSecret.trim()) {
+    headers['CF-Access-Client-Id'] = clientId;
+    headers['CF-Access-Client-Secret'] = clientSecret;
+  }
   // Some Pages runtimes reject RequestInit.cache. Both public endpoints
   // and this page also set Cache-Control: no-store on their responses.
   const controller = new AbortController();
@@ -61,7 +81,7 @@ async function getJson(url, fetchImpl) {
   try {
     const response = await fetchImpl.call(globalThis, String(url), {
       method: 'GET',
-      headers: {accept: 'application/json', 'cache-control': 'no-store'},
+      headers,
       // Return redirects to the status check below without following them.
       redirect: 'manual',
       signal: controller.signal,
@@ -78,18 +98,18 @@ async function getJson(url, fetchImpl) {
   }
 }
 
-export async function readPatchNotesList(request, fetchImpl = globalThis.fetch) {
+export async function readPatchNotesList(request, fetchImpl = globalThis.fetch, env) {
   const options = parseListOptions(request);
   if (!options) return {kind: 'invalid-request'};
 
-  const url = new URL(HUB_API);
-  url.searchParams.set('limit', String(PAGE_SIZE));
-  url.searchParams.set('offset', String(options.offset));
-  if (options.target) url.searchParams.set('target', options.target);
-  if (options.q) url.searchParams.set('q', options.q);
-
   try {
-    const result = await getJson(url, fetchImpl);
+    const url = patchApiUrl(env);
+    if (!url) return {kind: 'unavailable'};
+    url.searchParams.set('limit', String(PAGE_SIZE));
+    url.searchParams.set('offset', String(options.offset));
+    if (options.target) url.searchParams.set('target', options.target);
+    if (options.q) url.searchParams.set('q', options.q);
+    const result = await getJson(url, fetchImpl, env);
     if (!result.ok || !isRecord(result.data) || !Array.isArray(result.data.items) ||
         result.data.items.length > PAGE_SIZE || !result.data.items.every(item => isPatchNote(item) &&
           (!options.target || item.patch.target === options.target)) ||
@@ -108,13 +128,16 @@ export async function readPatchNotesList(request, fetchImpl = globalThis.fetch) 
   }
 }
 
-export async function readPatchNote(slug, fetchImpl = globalThis.fetch) {
+export async function readPatchNote(slug, fetchImpl = globalThis.fetch, env) {
   if (typeof slug !== 'string' || !SLUG_PATTERN.test(slug)) {
     return {kind: 'not-found'};
   }
 
   try {
-    const result = await getJson(`${HUB_API}/${encodeURIComponent(slug)}`, fetchImpl);
+    const url = patchApiUrl(env);
+    if (!url) return {kind: 'unavailable'};
+    url.pathname += '/' + encodeURIComponent(slug);
+    const result = await getJson(url, fetchImpl, env);
     if (!result.ok) return result.status === 404 ? {kind: 'not-found'} : {kind: 'unavailable'};
     if (!isPatchNote(result.data, {requireRevision: true}) || result.data.slug !== slug) {
       return {kind: 'unavailable'};
