@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {readPatchNote, readPatchNotesList} from '../functions/_patch-notes.mjs';
+import {isValidPatchNoteSlug, readPatchNote, readPatchNotesList} from '../functions/_patch-notes.mjs';
 
 const note = (overrides = {}) => ({
   slug: 'life-1-0-0',
@@ -126,4 +126,76 @@ test('invalid and missing details are distinguished from upstream failures', asy
 
   const unavailable = await readPatchNote('unknown-slug', async () => jsonResponse({}, 503));
   assert.deepEqual(unavailable, {kind: 'unavailable'});
+});
+
+test('dotted version slugs are accepted while dot-traversal and leading/trailing dots are rejected', async () => {
+  for (const slug of ['v2.0.0', '2.0.0', 'life-v2.4.1', 'ab']) {
+    assert.equal(isValidPatchNoteSlug(slug), true, slug);
+    let calledUrl;
+    const result = await readPatchNote(slug, async url => {
+      calledUrl = String(url);
+      return jsonResponse(note({slug}));
+    });
+    assert.equal(calledUrl, `https://control.ayuserver.net/api/v1/public/patch-notes/${slug}`);
+    assert.equal(result.kind, 'ok', slug);
+    assert.equal(result.item.slug, slug);
+  }
+
+  let fetchCalls = 0;
+  for (const slug of ['..', '.v2', 'v2.', 'v2..0', 'a', 'V2.0.0', 'a/b']) {
+    assert.equal(isValidPatchNoteSlug(slug), false, slug);
+    const result = await readPatchNote(slug, async () => {
+      fetchCalls += 1;
+      return jsonResponse(note({slug}));
+    });
+    assert.deepEqual(result, {kind: 'not-found'}, slug);
+  }
+  assert.equal(fetchCalls, 0);
+});
+
+test('hotfix mode, releaseType, services, and optional discordTitle are validated and preserved', async () => {
+  const hotfixFromReleaseType = note({
+    slug: 'v2.0.1',
+    patch: {
+      target: 'life',
+      version: '2.0.1',
+      mode: 'full',
+      releaseType: 'hotfix',
+      services: ['JackPot 生活鯖', 'PlayerPortal'],
+      items: [{kind: 'fix', title: '取引同期の修正', description: '説明'}],
+    },
+  });
+  const res1 = await readPatchNote('v2.0.1', async () => jsonResponse(hotfixFromReleaseType));
+  assert.deepEqual(res1, {kind: 'ok', item: hotfixFromReleaseType});
+
+  const hotfixFromMode = note({
+    slug: 'v2.0.2',
+    patch: {
+      target: 'all',
+      version: '2.0.2',
+      mode: 'hotfix',
+      services: [],
+      discordTitle: 'カスタム見出し',
+      items: [{kind: 'known', title: '一時無効化', description: '調査中です。'}],
+    },
+  });
+  const res2 = await readPatchNote('v2.0.2', async () => jsonResponse(hotfixFromMode));
+  assert.deepEqual(res2, {kind: 'ok', item: hotfixFromMode});
+
+  const invalidPatches = [
+    {releaseType: 'emergency'},
+    {services: 'JackPot 生活鯖'},
+    {services: Array.from({length: 13}, (_, i) => `Service ${i}`)},
+    {services: ['']},
+    {services: ['   ']},
+    {services: ['a'.repeat(41)]},
+    {services: ['Bad\nService']},
+    {discordTitle: 'Line1\nLine2'},
+    {discordTitle: 'a'.repeat(121)},
+  ];
+  for (const badFields of invalidPatches) {
+    const candidate = note({patch: {...note().patch, ...badFields}});
+    const result = await readPatchNote(candidate.slug, async () => jsonResponse(candidate));
+    assert.deepEqual(result, {kind: 'unavailable'}, JSON.stringify(badFields));
+  }
 });

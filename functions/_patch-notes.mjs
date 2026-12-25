@@ -6,8 +6,9 @@ const MAX_OFFSET = 500_000;
 export const TARGETS = Object.freeze(['life', 'portal', 'hub', 'asid', 'docs', 'all']);
 
 const KINDS = new Set(['add', 'chg', 'fix', 'del', 'improve', 'known']);
-const MODES = new Set(['compact', 'full', 'link']);
-const SLUG_PATTERN = /^[a-z0-9][a-z0-9-]{1,119}$/;
+const MODES = new Set(['compact', 'full', 'link', 'hotfix']);
+const RELEASE_TYPES = new Set(['patch', 'hotfix']);
+const SLUG_PATTERN = /^(?!.*\.\.)[a-z0-9][a-z0-9.-]{0,118}[a-z0-9]$/;
 
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const isText = (value, maxLength = 20_000) => typeof value === 'string' && value.length <= maxLength;
@@ -17,11 +18,22 @@ const isSingleLineText = (value, maxLength) => isText(value, maxLength) && !sing
 const isMultiLineText = (value, maxLength) => isText(value, maxLength) && !multiLineControlPattern.test(value);
 const isDate = value => typeof value === 'string' && value.length > 0 && Number.isFinite(Date.parse(value));
 
+function isServices(value) {
+  return value === undefined || value === null || (
+    Array.isArray(value) &&
+    value.length <= 12 &&
+    value.every(service => isSingleLineText(service, 40) && service.trim().length > 0)
+  );
+}
+
 function isPatch(value) {
   return isRecord(value) &&
     TARGETS.includes(value.target) &&
     isSingleLineText(value.version, 24) &&
     MODES.has(value.mode) &&
+    (value.releaseType === undefined || value.releaseType === null || RELEASE_TYPES.has(value.releaseType)) &&
+    isServices(value.services) &&
+    (value.discordTitle === undefined || value.discordTitle === null || isSingleLineText(value.discordTitle, 120)) &&
     Array.isArray(value.items) && value.items.length >= 1 && value.items.length <= 60 &&
     value.items.every(item => isRecord(item) && KINDS.has(item.kind) &&
       isSingleLineText(item.title, 80) && item.title.length > 0 &&

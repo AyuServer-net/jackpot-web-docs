@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import test from 'node:test';
+import {siteNavigation} from '../site/navigation.mjs';
 import {onRequest} from '../functions/patch-notes/[[path]].js';
 
 const note = (overrides = {}) => ({
@@ -218,4 +219,250 @@ test('Cloudflare applies Functions only to patch-note routes and redirects legac
     '/blog/patch/1.0.1 /patch-notes 301',
     '/blog/patch/1.0.1/ /patch-notes 301',
   ]);
+});
+
+test('list, article and error share Docs navigation without exposing staged links publicly', async t => {
+  await withFetch(t, async req => jsonResponse(new URL(req.url).pathname.endsWith('/life-1-0-0')
+    ? note() : {items: [note()], hasMore: false}));
+  for (const local of [false, true]) {
+    const nav = siteNavigation(local);
+    let expected;
+    for (const [path, status] of [['', 200], ['life-1-0-0', 200], ['invalid/subpage', 404]]) {
+      const response = await onRequest({
+        request: new Request('https://docs.example/patch-notes/' + path + '?localGuides=true'),
+        params: {path},
+        data: local ? {localGuides: true} : {},
+      });
+      assert.equal(response.status, status);
+      const html = await response.text();
+      const shell = [html.match(/<header[\s\S]*?<\/header>/)?.[0], html.match(/<footer[\s\S]*?<\/footer>/)?.[0]];
+      assert.ok(shell.every(Boolean));
+      expected ??= shell;
+      assert.deepEqual(shell, expected);
+      assert.equal(html.includes('href="/docs/'), local);
+      assert.equal(html.includes('ドキュメント（準備中）'), !local);
+      assert.match(shell[0], /href="\/patch-notes" aria-current="page"/);
+      assert.ok(shell[0].includes(nav.navbar.title));
+      for (const link of nav.navbar.items) assert.ok(shell[0].includes(link.label));
+      for (const group of nav.footer.links) {
+        for (const link of group.items) assert.ok(shell[1].includes(link.label));
+      }
+      assert.doesNotMatch(html, /href="pathname:/);
+      assert.match(html, /href="\/docs-theme.css"/);
+      assert.match(html, /<script src="\/site-theme.js"><\/script>/);
+      assert.match(response.headers.get('content-security-policy'), /script-src 'self';/);
+    }
+  }
+});
+
+test('dotted version URLs route cleanly and reject dot-traversal slugs', async t => {
+  let fetchCalls = 0;
+  await withFetch(t, async upstream => {
+    fetchCalls += 1;
+    assert.equal(upstream.url, 'https://control.ayuserver.net/api/v1/public/patch-notes/v2.0.0');
+    return jsonResponse(note({
+      slug: 'v2.0.0',
+      title: '春の大型アップデート',
+      patch: {
+        target: 'life',
+        version: '2.0.0',
+        mode: 'full',
+        releaseType: 'patch',
+        services: ['JackPot 生活鯖', 'PlayerPortal'],
+        items: [{kind: 'add', title: '新マップ', description: '詳細は https://docs.ayuserver.net/docs/join を参照してください。'}],
+      },
+    }));
+  });
+
+  for (const bad of ['..', '.v2', 'v2.', 'v2..0']) {
+    const res = await onRequest({
+      request: new Request('https://docs.example/patch-notes/' + bad),
+      params: {path: bad},
+    });
+    assert.equal(res.status, 404, bad);
+  }
+  assert.equal(fetchCalls, 0);
+
+  const ok = await onRequest({
+    request: new Request('https://docs.example/patch-notes/v2.0.0'),
+    params: {path: ['v2.0.0']},
+  });
+  const html = await ok.text();
+  assert.equal(ok.status, 200);
+  assert.equal(ok.headers.get('x-ayu-patch-slug'), 'v2.0.0');
+  assert.match(html, /data-accent="update"/);
+  assert.match(html, /🚀<\/span> パッチノート <span class="heading-version">v2\.0\.0<\/span>/);
+  assert.match(html, /class="entry-subtitle">春の大型アップデート</);
+  assert.match(html, /class="service-chip">JackPot 生活鯖<\/span>/);
+  assert.match(html, /class="service-chip">PlayerPortal<\/span>/);
+  assert.doesNotMatch(html, /AyuServer パッチノート/);
+  assert.doesNotMatch(html, /\sstyle=/i);
+});
+
+test('detail renders categories in canonical order, omits empty ones, and renders hotfix compact layout', async t => {
+  const mixedUpdate = note({
+    slug: 'v2.1.0',
+    title: 'パッチノート v2.1.0',
+    summary: '概要に `/spawn` と https://docs.ayuserver.net/guide を含みます。',
+    updatedAt: '2026-12-20T01:00:00.000Z',
+    patch: {
+      target: 'life',
+      version: 'v2.1.0',
+      mode: 'full',
+      releaseType: 'patch',
+      services: [],
+      items: [
+        {kind: 'del', title: '旧イベント削除', description: '旧エリアを撤去しました。'},
+        {kind: 'fix', title: 'ログイン不具合', description: '再接続時のエラーを解消。'},
+        {kind: 'add', title: '釣り図鑑拡張', description: '`/fish` で確認できます。'},
+        {kind: 'improve', title: 'チャンク読込最適化', description: '遅延を軽減。'},
+      ],
+    },
+  });
+
+  await withFetch(t, async () => jsonResponse(mixedUpdate));
+  const updateRes = await onRequest({
+    request: new Request('https://docs.example/patch-notes/v2.1.0'),
+    params: {path: 'v2.1.0'},
+  });
+  const updateHtml = await updateRes.text();
+  assert.equal(updateRes.status, 200);
+  // Title matches unified heading, so no redundant subtitle.
+  assert.doesNotMatch(updateHtml, /class="entry-subtitle"/);
+  // Empty services falls back to target label.
+  assert.match(updateHtml, /class="service-chip">JackPot 生活鯖<\/span>/);
+  // Canonical category order: add -> improve -> fix -> del; chg & known omitted.
+  const idxAdd = updateHtml.indexOf('data-kind="add"');
+  const idxImprove = updateHtml.indexOf('data-kind="improve"');
+  const idxFix = updateHtml.indexOf('data-kind="fix"');
+  const idxDel = updateHtml.indexOf('data-kind="del"');
+  assert.ok(idxAdd > 0 && idxAdd < idxImprove && idxImprove < idxFix && idxFix < idxDel);
+  assert.equal(updateHtml.includes('変更・調整'), false);
+  assert.equal(updateHtml.includes('無効化・注意'), false);
+  assert.match(updateHtml, /不具合や気づいた点があれば、Discord の報告チャンネルまでお知らせください。/);
+  assert.match(updateHtml, /← パッチノート一覧へ戻る/);
+  assert.match(updateHtml, /2026\/12\/20<\/time> 適用/);
+  assert.match(updateHtml, /更新 <time datetime="2026-12-20T01:00:00\.000Z">2026\/12\/20<\/time>/);
+
+  const incidentHotfix = note({
+    slug: 'v2.1.1',
+    title: '緊急修正のお知らせ',
+    patch: {
+      target: 'portal',
+      version: '2.1.1',
+      mode: 'full',
+      releaseType: 'hotfix',
+      services: ['PlayerPortal', 'Status API'],
+      items: [
+        {kind: 'known', title: '出品機能を一時停止', description: '調査完了まで無効化しています。'},
+        {kind: 'fix', title: '残高表示のズレ修正', description: '即時反映されるように修正。'},
+      ],
+    },
+  });
+  await withFetch(t, async () => jsonResponse(incidentHotfix));
+  const hotfixRes = await onRequest({
+    request: new Request('https://docs.example/patch-notes/v2.1.1'),
+    params: {path: 'v2.1.1'},
+  });
+  const hotfixHtml = await hotfixRes.text();
+  assert.equal(hotfixRes.status, 200);
+  assert.match(hotfixHtml, /data-accent="incident"/);
+  assert.match(hotfixHtml, /🩹<\/span> ホットフィックス <span class="heading-version">v2\.1\.1<\/span>/);
+  assert.match(hotfixHtml, /class="hotfix-block"/);
+  assert.match(hotfixHtml, /class="release-badge release-badge--incident">ホットフィックス<\/span>/);
+  assert.match(hotfixHtml, /class="service-chip">PlayerPortal<\/span>/);
+  assert.match(hotfixHtml, /class="service-chip">Status API<\/span>/);
+  assert.ok(hotfixHtml.indexOf('data-kind="fix"') < hotfixHtml.indexOf('data-kind="known"'));
+
+  const fixHotfix = note({
+    slug: 'v2.1.2',
+    title: '軽微修正',
+    patch: {
+      target: 'life',
+      version: '',
+      mode: 'hotfix',
+      items: [{kind: 'fix', title: '表示崩れ修正', description: 'チャット欄を修正。'}],
+    },
+  });
+  await withFetch(t, async () => jsonResponse(fixHotfix));
+  const fixHotfixRes = await onRequest({
+    request: new Request('https://docs.example/patch-notes/v2.1.2'),
+    params: {path: 'v2.1.2'},
+  });
+  const fixHotfixHtml = await fixHotfixRes.text();
+  assert.equal(fixHotfixRes.status, 200);
+  assert.match(fixHotfixHtml, /data-accent="fix"/);
+  assert.match(fixHotfixHtml, /🩹<\/span> ホットフィックス<\/h1>/);
+});
+
+test('rich text renders inline code and safe https links while blocking XSS and unsafe schemes', async t => {
+  const hostile = note({
+    slug: 'v2.2.0',
+    title: '<b>XSS</b>',
+    summary: [
+      'コマンド `/home` と `<img src=x onerror=alert(1)>` を確認。',
+      '安全リンク: (https://docs.ayuserver.net/docs/join?tab=1&lang=ja)。[公式ガイド](https://docs.ayuserver.net/guide) [`CLI`](https://docs.ayuserver.net/cli)',
+      '危険: javascript:alert(1) data:text/html,<script>alert(1)</script> http://insecure.example/a javascript:https://evil.example/x http://https://nested.example non-https://prefixed.example',
+    ].join('\n'),
+    patch: {
+      target: 'docs',
+      version: '2.2.0',
+      mode: 'full',
+      releaseType: null,
+      services: null,
+      items: [{
+        kind: 'fix',
+        title: '`<script>bad()</script>` と https://docs.ayuserver.net/patch-notes/v2.2.0',
+        description: [
+          '詳細 https://portal.ayuserver.net/profile" onclick="alert(1) と `https://code-only.example` と <svg onload=alert(1)>',
+          '不正: https://@evil.example/x https://:@evil.example/x https://127.0.0.1/admin https://localhost/x https://evil.example./x https://docs.ayuserver.net:0/x https://docs.ayuserver.net:/x https://bad_host.example/x',
+          '偽装: [https://docs.ayuserver.net/login](https://evil.example/phish) ``https://doubletick.example``',
+        ].join('\n'),
+      }],
+    },
+  });
+
+  await withFetch(t, async () => jsonResponse(hostile));
+  const res = await onRequest({
+    request: new Request('https://docs.example/patch-notes/v2.2.0'),
+    params: {path: 'v2.2.0'},
+  });
+  const html = await res.text();
+  assert.equal(res.status, 200);
+  // Safe inline code and escaped HTML inside code
+  assert.match(html, /<code class="inline-code">\/home<\/code>/);
+  assert.match(html, /<code class="inline-code">&lt;img src=x onerror=alert\(1\)&gt;<\/code>/);
+  assert.match(html, /<code class="inline-code">&lt;script&gt;bad\(\)&lt;\/script&gt;<\/code>/);
+  assert.match(html, /<code class="inline-code">https:\/\/code-only\.example<\/code>/);
+  // Safe https bare & markdown links (including inline code in label) with punctuation stripped
+  assert.match(html, /<a class="rich-link" href="https:\/\/docs\.ayuserver\.net\/docs\/join\?tab=1&amp;lang=ja" target="_blank" rel="noopener noreferrer">https:\/\/docs\.ayuserver\.net\/docs\/join\?tab=1&amp;lang=ja<\/a>\)/);
+  assert.match(html, /<a class="rich-link" href="https:\/\/docs\.ayuserver\.net\/guide" target="_blank" rel="noopener noreferrer">公式ガイド<\/a>/);
+  assert.match(html, /<a class="rich-link" href="https:\/\/docs\.ayuserver\.net\/cli" target="_blank" rel="noopener noreferrer"><code class="inline-code">CLI<\/code><\/a>/);
+  assert.match(html, /<a class="rich-link" href="https:\/\/portal\.ayuserver\.net\/profile" target="_blank" rel="noopener noreferrer">https:\/\/portal\.ayuserver\.net\/profile<\/a>&quot; onclick=&quot;alert\(1\)/);
+  // item.title allows inline code but does not auto-link URLs
+  assert.doesNotMatch(html, /class="rich-link" href="https:\/\/docs\.ayuserver\.net\/patch-notes\/v2\.2\.0"/);
+  // Unsafe schemes, spoofed labels, bad hosts/ports, multi-backticks, and injected HTML tags completely neutralized
+  for (const blocked of [
+    /href="javascript:/i,
+    /href="data:/i,
+    /href="http:\/\//i,
+    /href="https:\/\/evil\.example/i,
+    /href="https:\/\/nested\.example/i,
+    /href="https:\/\/prefixed\.example/i,
+    /href="https:\/\/@evil\.example/i,
+    /href="https:\/\/:@evil\.example/i,
+    /href="https:\/\/127\.0\.0\.1/i,
+    /href="https:\/\/localhost/i,
+    /href="https:\/\/docs\.ayuserver\.net:0/i,
+    /href="https:\/\/docs\.ayuserver\.net:\//i,
+    /href="https:\/\/bad_host\.example/i,
+    /href="https:\/\/doubletick\.example/i,
+    /href="https:\/\/code-only\.example/i,
+    /<img\s+src=x/i,
+    /<svg\s+onload=/i,
+    /<script>alert/i,
+    /\sstyle=/i,
+  ]) {
+    assert.doesNotMatch(html, blocked);
+  }
 });
